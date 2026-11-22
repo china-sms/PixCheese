@@ -34,6 +34,7 @@
     .code.empty{color:#64748b;font-size:14px}
     .note-box{margin-bottom:9px;border:1px solid #dbe3ee;border-radius:7px;background:#f8fafc;padding:8px 9px;color:#334155;font-size:13px;line-height:1.55}
     .note-title{font-weight:900;color:#111827;margin-bottom:2px}
+    #announcementText{white-space:pre-line}
     .notice{margin-bottom:9px;border:1px solid #bfdbfe;border-radius:7px;background:#eff6ff;color:#1d4ed8;padding:8px 9px;font-size:13px;font-weight:800;line-height:1.35;text-align:center}
     .message{margin-top:9px;min-height:38px;border:1px solid #e5e7eb;border-radius:7px;background:#f8fafc;padding:9px;font-size:13px;line-height:1.4;color:#334155;word-break:break-word}
     .status{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:12px;margin-top:10px}
@@ -52,11 +53,11 @@
 
     <section id="cardPanel" class="hidden">
       <section class="panel">
-        <div class="note-box">
+        <div class="note-box" id="announcementBox">
           <div class="note-title">操作说明：</div>
-          <div>因号码有时效性</div>
-          <div>请在获取前先打开软件</div>
-          <div>有问题及时联系客服</div>
+          <div id="announcementText">因号码有时效性
+请在获取前先打开软件
+有问题及时联系客服</div>
         </div>
         <div class="notice hidden" id="noticeValue"></div>
         <table class="code-table" aria-label="接码信息">
@@ -176,6 +177,12 @@
       $("noticeValue").classList.toggle("hidden", !text);
     }
 
+    function setAnnouncement(text) {
+      const value = String(text ?? "");
+      $("announcementText").textContent = value;
+      $("announcementBox").classList.toggle("hidden", !value.trim());
+    }
+
     function usageText() {
       const total = Math.max(1, Number(state.useLimit || 1));
       const used = Math.max(0, Number(state.usedCount || 0));
@@ -251,6 +258,10 @@
     }
 
     function handleAuthResult(payload) {
+      if (payload.kind === "announcement") {
+        if (state.activated && typeof payload.announcement === "string") setAnnouncement(payload.announcement);
+        return;
+      }
       clearTimeout(state.authTimer);
       if (!payload.ok) {
         state.token = "";
@@ -265,6 +276,7 @@
       state.useLimit = Math.max(1, Number(payload.useLimit || 1));
       state.usedCount = Math.max(0, Number(payload.usedCount || 0));
       state.timeoutCount = Math.max(0, Number(payload.timeoutCount || 0));
+      if (typeof payload.announcement === "string") setAnnouncement(payload.announcement);
       const card = payload.card && typeof payload.card === "object" ? payload.card : {};
       const restoredPhone = card.usedPhone || payload.phone || "";
       const restoredCode = card.verifyCode || payload.code || "";
@@ -421,6 +433,11 @@
     $("phoneValue").addEventListener("click", () => copy(state.phone));
     $("codeValue").addEventListener("click", () => copy(state.code));
     state.countdownTimer = setInterval(renderCountdown, 1000);
+    setInterval(() => {
+      if (state.activated && state.mqtt?.connected) {
+        publish("auth/request", { requestId: requestId("announcement"), cardKey, token: state.token, announcementOnly: true });
+      }
+    }, 60000);
     connect();
   </script>
 </body>
