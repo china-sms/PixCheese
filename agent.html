@@ -6,7 +6,7 @@
   <title>短信托管</title>
   <script src="https://unpkg.com/mqtt@5.12.0/dist/mqtt.min.js"></script>
   <style>
-    :root{color-scheme:light;--ink:#17231e;--muted:#637169;--line:#e1e8e3;--green:#117449;--deep:#173e32;--amber:#a95d16;--red:#b53640;--page:#eaf0ed}
+    :root{color-scheme:light;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--green:#168143;--accent:#007aff;--deep:#fff;--amber:#a95d16;--red:#b53640;--page:#f2f2f7}
     *{box-sizing:border-box}
     html{min-height:100%;background:var(--page)}
     body{margin:0;color:var(--ink);background:var(--page);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Arial,sans-serif}
@@ -14,72 +14,89 @@
     button{cursor:pointer}
     button:disabled{cursor:not-allowed;opacity:.55}
     .hidden{display:none!important}
-    .app{width:min(420px,100%);min-height:100vh;margin:0 auto;background:#fff}
-    .member-head{background:var(--deep);color:#fff;padding:10px 12px 9px}
-    .member-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #45685c}
-    .member-kicker{color:#afcebb;font-size:11px;font-weight:700;margin-bottom:1px}
-    .member-name{font-size:17px;line-height:1.2;margin:0;font-weight:800;overflow-wrap:anywhere}
-    .member-stats{display:grid;grid-template-columns:1.12fr .84fr 1fr}
-    .member-stat{min-width:0;padding:0 8px;border-left:1px solid #45685c}
-    .member-stat:first-child{padding-left:0;border-left:0}
-    .member-stat:last-child{padding-right:0}
-    .stat-label{display:block;color:#abc9b8;font-size:11px;margin-bottom:1px}
-    .stat-value{display:block;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .stat-value.balance{color:#ffdc9a}
-    .stat-value.expiry{font-size:12px}
-    .stat-value.price{font-size:13px}
-    .content{padding:0 12px 14px}
-    .announcement{white-space:pre-line;background:#f1f7f3;border-left:3px solid var(--green);border-radius:0 6px 6px 0;color:#315242;font-size:13px;line-height:1.4;padding:6px 8px;margin:8px 0 0}
+    .app{width:min(420px,100%);min-height:100vh;margin:0 auto;background:var(--page)}
+    .member-head{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;margin:8px 8px 0;padding:9px 7px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 1px 3px #1118270b}
+    .member-stat{min-width:0;height:43px;padding:2px 4px;border-left:1px solid var(--line)}
+    .member-stat:first-child{border-left:0}
+    .stat-label{display:block;color:#86868b;font-size:11px;font-weight:700;line-height:16px;margin:0;white-space:nowrap}
+    .stat-value{display:block;color:var(--ink);font-size:17px;line-height:20px;margin:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+    .stat-value.balance{color:var(--accent)}
+    .profile-open{height:43px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:11px;font-weight:800}
+    .profile-open svg{width:19px;height:19px;stroke-width:2}
+    .content{padding:0 8px 12px}
+    .sms-zone,.records-section{background:#fff;border-radius:16px;box-shadow:0 1px 3px #1118270b;padding:10px 12px}
+    .sms-zone{margin-top:8px}
+    .announcement{white-space:pre-line;background:transparent;border-bottom:1px solid var(--line);color:#5f666e;font-size:12px;line-height:1.25;padding:0 0 7px;margin:0 0 8px}
     .announcement:empty{display:none}
-    .number-panel{padding:8px 0;border-bottom:1px solid var(--line)}
-    .section-label{color:#526057;font-size:12px;font-weight:800;margin-bottom:3px}
-    .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
-    .number-value{min-width:0;color:var(--ink);font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .number-value.placeholder{font-size:12px;line-height:1.35;font-weight:600;color:var(--muted);white-space:normal}
-    .primary{flex:0 0 auto;min-height:34px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#fff;padding:0 9px;font-size:13px;font-weight:800;white-space:nowrap}
-    .primary:hover:not(:disabled){background:#0d623d}
+    .number-panel{padding:0;border:0}
+    .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
+    .number-value{min-width:0;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .number-value.placeholder{font-size:12px;line-height:1.25;font-weight:600;color:#4d5661;white-space:normal}
+    .primary{flex:0 0 auto;min-height:36px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#fff;padding:0 10px;font-size:13px;font-weight:800;white-space:nowrap}
+    .primary:hover:not(:disabled){background:#0069d9}
     .task-message{color:#47584e;font-size:12px;margin:4px 0 0}
     .task-message:empty{display:none}
-    .verify-panel{padding:8px 0;border-bottom:1px solid var(--line)}
+    .verify-panel{border-top:1px solid var(--line);margin-top:8px;padding:8px 0 0}
     .verify-head{display:flex;align-items:center;justify-content:space-between;min-height:23px;margin-bottom:4px}
     .verify-title{font-size:14px;font-weight:800;margin:0}
     .stop-btn{border:1px solid #edc3c6;border-radius:6px;background:#fff;color:var(--red);padding:4px 8px;font-size:12px;font-weight:800}
-    .verify-area{min-height:62px;border:1px dashed #c9d8cd;border-radius:8px;background:#f7faf8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center}
+    .verify-area{min-height:48px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;text-align:center}
     .code-value{font-size:27px;line-height:1.15;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
     .code-value.countdown{color:var(--amber)}
     .code-value.placeholder{color:var(--muted);font-size:16px;font-weight:600;white-space:normal}
     .verify-caption{font-size:11px;color:var(--muted);margin-top:1px}
-    .records-section{padding-top:8px}
-    .records-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-    .records-title{font-size:14px;font-weight:800;margin:0}
-    .record-toggle{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:3px 0}
-    .records-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid var(--line)}
-    .records-table th{background:#f4f7f5;color:#59685f;font-size:11px;font-weight:700;padding:5px 3px;border-bottom:1px solid var(--line);text-align:center}
-    .records-table td{color:#354139;font-size:11px;text-align:center;padding:6px 3px;border-bottom:1px solid #edf1ee;vertical-align:middle}
+    .records-section{margin-top:8px;padding-top:9px}
+    .records-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%;min-height:24px;border:0;background:transparent;color:var(--ink);padding:0;cursor:pointer}
+    .records-title{grid-column:2;text-align:center;font-size:14px;font-weight:800}
+    .record-arrow{grid-column:3;justify-self:end;color:var(--accent);font-size:17px;font-weight:800;line-height:1;transition:transform .18s ease}
+    .records-head[aria-expanded="true"] .record-arrow{transform:rotate(180deg)}
+    .records-table{width:100%;border-collapse:collapse;table-layout:fixed;border:0}
+    .records-table th{background:#fff;color:#59685f;font-size:11px;font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line);text-align:center}
+    .records-table td{color:#354139;font-size:11px;text-align:center;padding:5px 2px;border-bottom:1px solid #f0f0f2;vertical-align:middle}
     .records-table tr:last-child td{border-bottom:0}
-    .record-time span,.record-time small{display:block;white-space:nowrap}
-    .record-time small{font-size:11px;color:var(--muted)}
+    .record-time{white-space:nowrap;font-variant-numeric:tabular-nums}
+    .record-time span,.record-time small{display:inline;font-size:10px;white-space:nowrap}
+    .record-time small{color:var(--muted)}
+    .record-time small::before{content:" ";white-space:pre}
     .record-phone,.record-code{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
     .record-code{color:var(--green)}
     .record-code.status{font-size:10px;color:var(--muted);white-space:normal}
     .fee-tag{display:inline-block;border-radius:5px;padding:3px 4px;white-space:nowrap;font-size:10px;font-weight:700;color:#59685f;background:#eef1ef}
-    .fee-tag.free{color:#0a6b40;background:#e4f4e9}
+    .fee-tag.free{color:var(--green);background:#e5f5ec}
     .fee-tag.paid{color:#98601d;background:#fff3df}
     .empty-record{color:var(--muted)!important;padding:12px 4px!important}
+    .profile-backdrop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#1d1d1f66;padding:16px}
+    .profile-dialog{width:min(360px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px;background:#fff;padding:10px 14px;box-shadow:0 18px 44px #0003}
+    .profile-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+    .profile-heading h2{font-size:17px;line-height:24px;margin:0}
+    .profile-close{width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1}
+    .profile-list{margin:0}
+    .profile-row{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:6px;min-height:30px;border-bottom:1px solid var(--line);font-size:13px}
+    .profile-row dt{color:var(--muted);font-size:10px;white-space:nowrap}
+    .profile-row dd{margin:0;text-align:left;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .profile-password-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;border:0;background:transparent;padding:0;color:var(--ink);font-size:13px;text-align:left}
+    .profile-password-toggle span:last-child{color:var(--accent);font-size:17px;line-height:1}
+    .password-fields{border-top:1px solid var(--line);padding-top:8px}
+    .password-fields input{display:block;width:100%;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;margin-bottom:6px;outline-color:var(--accent)}
+    .password-fields .primary{width:100%}
+    .password-change-status{min-height:16px;margin:0 0 6px;font-size:12px;color:var(--red)}
+    .password-change-status:empty{display:none}
+    .password-change-status.success{color:var(--green)}
     .loading,.locked{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
     .locked{color:var(--red);font-size:17px;font-weight:800}
     .loading-ring{width:18px;height:18px;border:2px solid #c8dacf;border-top-color:var(--green);border-radius:50%;margin-right:9px;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .gate-head{background:var(--deep);color:#fff;padding:14px 12px}
-    .gate-head span{display:block;color:#afcebb;font-size:12px;font-weight:700;margin-bottom:4px}
+    .gate{margin:8px;background:#fff;border-radius:16px;overflow:hidden}
+    .gate-head{background:#fff;color:var(--ink);padding:14px 12px}
+    .gate-head span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}
     .gate-head h2{font-size:20px;margin:0;line-height:1.3}
     .gate-body{padding:14px 12px}
     .gate-body p{margin:0 0 8px;color:var(--muted);font-size:13px}
-    .gate input{width:100%;height:40px;padding:0 10px;border:1px solid #c9d8ce;border-radius:7px;margin-bottom:6px;outline-color:var(--green)}
+    .gate input{width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;outline-color:var(--accent)}
     .gate .primary{width:100%;height:38px}
     .error{color:var(--red);font-size:12px;margin:10px 0}
-    @media(max-width:355px){.content{padding:0 10px 12px}.member-head{padding:9px 10px}.member-stat{padding:0 5px}.stat-value{font-size:13px}.stat-value.expiry{font-size:11px}.stat-value.price{font-size:12px}.number-value{font-size:17px}.records-table td,.records-table th{font-size:10px;padding-left:2px;padding-right:2px}.record-time small{font-size:10px}}
-    @media(min-width:600px){body{padding:18px 0}.app{min-height:calc(100vh - 36px);border-radius:8px;overflow:hidden;box-shadow:0 12px 35px #1a3b2b14}}
+    @media(max-width:355px){.member-head{padding:8px 4px}.member-stat{padding-left:2px;padding-right:2px}.stat-label{font-size:10px}.stat-value{font-size:15px}.number-value{font-size:17px}.records-table td,.records-table th{font-size:10px;padding-left:2px;padding-right:2px}.record-time span,.record-time small{font-size:9px}.record-phone{font-size:10px}.fee-tag{font-size:9px}}
+    @media(min-width:600px){body{padding:18px 0}.app{min-height:calc(100vh - 36px)}}
   </style>
 </head>
 <body>
@@ -87,31 +104,46 @@
     <div class="loading" id="loading"><span class="loading-ring" aria-hidden="true"></span>加载中</div>
     <div id="memberPage" class="hidden">
       <header class="member-head">
-        <div class="member-top">
-          <div class="member-stat"><span class="member-kicker">会员</span><h1 class="member-name" id="memberName"></h1></div>
-          <div class="member-stat"><span class="stat-label">余额</span><strong class="stat-value balance" id="balanceValue"></strong></div>
-        </div>
-        <div class="member-stats">
-          <div class="member-stat"><span class="stat-label">到期</span><strong class="stat-value expiry" id="expiryValue"></strong></div>
-          <div class="member-stat"><span class="stat-label">本周免费</span><strong class="stat-value" id="quotaValue"></strong></div>
-          <div class="member-stat"><span class="stat-label">价格</span><strong class="stat-value price" id="priceValue"></strong></div>
-        </div>
+        <div class="member-stat"><span class="stat-label">余额</span><strong class="stat-value balance" id="balanceValue"></strong></div>
+        <div class="member-stat"><span class="stat-label">本月免费次数</span><strong class="stat-value" id="quotaValue"></strong></div>
+        <button type="button" class="profile-open" id="profileBtn" aria-haspopup="dialog" aria-controls="profileBackdrop"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>个人信息</span></button>
       </header>
       <div class="content">
-        <div class="announcement" id="announcement"></div>
-        <section class="number-panel" aria-label="获取手机号">
-          <div class="section-label">手机号</div>
-          <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件。</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
-          <div class="task-message" id="taskMessage" role="status"></div>
-        </section>
-        <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
-          <div class="verify-head"><h2 class="verify-title">验证码</h2><button type="button" class="stop-btn hidden" id="stopBtn" disabled>终止本次</button></div>
-          <div class="verify-area"><strong class="code-value placeholder" id="codeValue">等待获取</strong><span class="verify-caption" id="codeCaption">等待验证码</span></div>
+        <section class="sms-zone" aria-label="接码">
+          <div class="announcement" id="announcement"></div>
+          <section class="number-panel" aria-label="获取手机号">
+            <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件。</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
+            <div class="task-message" id="taskMessage" role="status"></div>
+          </section>
+          <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
+            <div class="verify-head"><h2 class="verify-title">验证码</h2><button type="button" class="stop-btn hidden" id="stopBtn" disabled>终止本次</button></div>
+            <div class="verify-area"><strong class="code-value placeholder" id="codeValue">等待获取</strong><span class="verify-caption" id="codeCaption">等待验证码</span></div>
+          </section>
         </section>
         <section class="records-section" aria-label="记录">
-          <div class="records-head"><h2 class="records-title">记录</h2><button type="button" class="record-toggle hidden" id="recordToggle"><span id="recordArrow">查看全部</span></button></div>
-          <table class="records-table"><colgroup><col style="width:23%"><col style="width:35%"><col style="width:20%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无记录</td></tr></tbody></table>
+          <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开记录"><span class="records-title">记录</span><span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span></button>
+          <div id="recordsBody" class="hidden"><table class="records-table"><colgroup><col style="width:30%"><col style="width:32%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无记录</td></tr></tbody></table></div>
         </section>
+      </div>
+      <div class="profile-backdrop hidden" id="profileBackdrop">
+        <div class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+          <div class="profile-heading"><h2 id="profileTitle">个人信息</h2><button type="button" class="profile-close" id="profileClose" aria-label="关闭">×</button></div>
+          <dl class="profile-list">
+            <div class="profile-row"><dt>账号</dt><dd id="memberName"></dd></div>
+            <div class="profile-row"><dt>余额</dt><dd id="profileBalanceValue"></dd></div>
+            <div class="profile-row"><dt>本月免费次数</dt><dd id="profileQuotaValue"></dd></div>
+            <div class="profile-row"><dt>到期日</dt><dd id="expiryValue"></dd></div>
+            <div class="profile-row"><dt>价格/次</dt><dd id="priceValue"></dd></div>
+          </dl>
+          <button type="button" class="profile-password-toggle" id="passwordFormToggle" aria-expanded="false" aria-controls="changePasswordForm"><span>修改密码</span><span aria-hidden="true">⌄</span></button>
+          <form class="password-fields hidden" id="changePasswordForm">
+            <input id="currentPasswordInput" type="password" autocomplete="current-password" maxlength="128" placeholder="当前密码" aria-label="当前密码" required />
+            <input id="newPasswordInput" type="password" autocomplete="new-password" minlength="6" maxlength="128" placeholder="新密码（至少6位）" aria-label="新密码" required />
+            <input id="confirmPasswordInput" type="password" autocomplete="new-password" minlength="6" maxlength="128" placeholder="确认新密码" aria-label="确认新密码" required />
+            <p class="password-change-status" id="passwordChangeStatus" role="status"></p>
+            <button type="submit" class="primary" id="changePasswordSubmit">确认修改</button>
+          </form>
+        </div>
       </div>
     </div>
     <div class="gate hidden" id="passwordGate">
@@ -132,16 +164,12 @@
     const slug = location.hash.replace(/^#\/?/, "").trim();
     const validSlug = /^[A-Za-z0-9_-]{20,100}$/.test(slug);
     const storageKey = `tusi_agent_${slug}`;
-    let stored = {};
-    try { stored = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch {}
-    const visibleAttemptKey = `${storageKey}_visible_attempt`;
+    let storedSession = {};
+    try { storedSession = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch {}
+    let restoreAfterReload = performance.getEntriesByType("navigation")[0]?.type === "reload";
     let visibleAttemptId = "";
-    try {
-      if (performance.getEntriesByType("navigation")[0]?.type === "reload") visibleAttemptId = sessionStorage.getItem(visibleAttemptKey) || "";
-      else sessionStorage.removeItem(visibleAttemptKey);
-    } catch {}
-    const clientId = /^[A-Za-z0-9_-]{20,160}$/.test(stored.clientId || "") ? stored.clientId : `agent_${crypto.randomUUID().replaceAll("-", "")}`;
-    let token = String(stored.token || "");
+    const clientId = /^[A-Za-z0-9_-]{20,160}$/.test(storedSession.clientId || "") ? storedSession.clientId : `agent_${crypto.randomUUID().replaceAll("-", "")}`;
+    let token = String(storedSession.token || "");
     let mqttClient;
     let privateKey;
     let publicKey;
@@ -154,10 +182,9 @@
 
     function rememberAttempt(id) {
       visibleAttemptId = String(id || "");
-      try {
-        if (visibleAttemptId) sessionStorage.setItem(visibleAttemptKey, visibleAttemptId);
-        else sessionStorage.removeItem(visibleAttemptKey);
-      } catch {}
+    }
+    function saveSession() {
+      try { localStorage.setItem(storageKey, JSON.stringify({ clientId, token })); } catch {}
     }
 
     function show(id) {
@@ -175,14 +202,16 @@
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(sealed.iv) }, aesKey, combined);
       return JSON.parse(new TextDecoder().decode(plain));
     }
-    function saveSession() { try { localStorage.setItem(storageKey, JSON.stringify({ clientId, token })); } catch {} }
     function sendAction(action, extra = {}) {
       if (!mqttClient?.connected || !publicKey) return false;
       const requestId = `agent_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
       mqttClient.publish(`${CONFIG.topicRoot}/auth/request`, JSON.stringify({ kind: "agent", action, slug, clientId, token, publicKey, requestId, ...extra }), { qos: 1, retain: false });
       return requestId;
     }
-    function formatMoney(cents) { return `¥${(Number(cents || 0) / 100).toFixed(2)}`; }
+    function formatMoney(cents) {
+      const value = Number(cents || 0) / 100;
+      return `¥${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2)}`;
+    }
     function formatPhone(value) {
       const raw = String(value || "");
       return /^\d{11}$/.test(raw) ? raw.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1 $2 $3") : raw;
@@ -199,19 +228,31 @@
       return [`${part("year")}.${part("month")}.${part("day")}`, `${part("hour")}:${part("minute")}`];
     }
     function renderCountdown() {
-      if (!current?.active) return;
+      if (!current?.active) {
+        const latest = current?.records?.[0];
+        if (latest?.id === visibleAttemptId && latest.status === "received" && Date.now() >= receivedDisplayUntil(latest)) {
+          rememberAttempt("");
+          render(current);
+        }
+        return;
+      }
       const seconds = Math.max(0, Math.ceil((Number(current.active.expiresAt) - Date.now()) / 1000));
       $("codeValue").textContent = seconds ? `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}` : "请重新获取";
     }
+    function receivedDisplayUntil(record) {
+      const until = Number(record.displayUntil) || Date.parse(record.codeAt || record.time) + 3 * 60_000;
+      return Number.isFinite(until) ? until : 0;
+    }
     function renderRecords(records) {
-      $("recordToggle").classList.toggle("hidden", records.length <= 3);
-      $("recordArrow").textContent = recordOpen ? "收起" : "查看全部";
+      $("recordToggle").setAttribute("aria-expanded", String(recordOpen));
+      $("recordToggle").setAttribute("aria-label", recordOpen ? "收起记录" : "展开记录");
+      $("recordsBody").classList.toggle("hidden", !recordOpen);
       if (!records.length) {
         const row = document.createElement("tr");
         const cell = document.createElement("td"); cell.colSpan = 4; cell.className = "empty-record"; cell.textContent = "暂无记录";
         row.append(cell); $("recordList").replaceChildren(row); return;
       }
-      $("recordList").replaceChildren(...(recordOpen ? records : records.slice(0, 3)).map((record) => {
+      $("recordList").replaceChildren(...records.map((record) => {
         const row = document.createElement("tr");
         const time = document.createElement("td"); time.className = "record-time";
         const [dateText, timeText] = formatTime(record.codeAt || record.time);
@@ -233,14 +274,20 @@
       const agent = value.agent;
       $("memberName").textContent = agent.name;
       $("balanceValue").textContent = formatMoney(agent.balanceCents);
-      $("expiryValue").textContent = agent.expiry.replaceAll("-", ".");
-      $("quotaValue").textContent = `${agent.freeRemaining}/1`;
-      $("priceValue").textContent = `${formatMoney(agent.priceCents)}/次`;
+      $("profileBalanceValue").textContent = formatMoney(agent.balanceCents);
+      const expiry = String(agent.expiry || "");
+      $("expiryValue").textContent = /^\d{4}-\d{2}-\d{2}$/.test(expiry) ? expiry.slice(2) : expiry;
+      $("quotaValue").textContent = `${agent.freeRemaining}/3`;
+      $("profileQuotaValue").textContent = `${agent.freeRemaining}/3`;
+      $("priceValue").textContent = formatMoney(agent.priceCents);
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
       const latest = (value.records || [])[0];
+      if (restoreAfterReload && !visibleAttemptId && latest?.id) rememberAttempt(latest.id);
+      restoreAfterReload = false;
       if (active?.attemptId) rememberAttempt(active.attemptId);
-      const visibleRecord = latest?.id && latest.id === visibleAttemptId ? latest : null;
+      const visibleRecord = latest?.id && latest.id === visibleAttemptId && (latest.status !== "received" || Date.now() < receivedDisplayUntil(latest)) ? latest : null;
+      if (!visibleRecord && latest?.id === visibleAttemptId) rememberAttempt("");
       const phone = active?.phone || visibleRecord?.phone || "";
       $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件。";
       $("phoneValue").classList.toggle("placeholder", !phone);
@@ -265,12 +312,13 @@
       const actionType = actionReply ? pendingAction : "";
       const authReply = requestId && requestId === authRequestId;
       const finishRequest = () => {
-        if (actionReply) { pending = false; pendingRequestId = ""; pendingAction = ""; }
+        if (actionReply) { pending = false; pendingRequestId = ""; pendingAction = ""; if (actionType === "change_password") $("changePasswordSubmit").disabled = false; }
         if (authReply) { authRequestId = ""; $("passwordSubmit").disabled = false; }
       };
       if (envelope.kind === "agent_error") {
         finishRequest();
-        if (current) { render(current); $("taskMessage").textContent = envelope.message || "连接失败，请刷新重试"; }
+        if (actionType === "change_password") $("passwordChangeStatus").textContent = envelope.message || "连接失败，请刷新重试";
+        else if (current) { render(current); $("taskMessage").textContent = envelope.message || "连接失败，请刷新重试"; }
         else $("passwordError").textContent = envelope.message || "连接失败，请刷新重试";
         return;
       }
@@ -279,10 +327,15 @@
       try { result = await decrypt(envelope.sealed); } catch { return; }
       finishRequest();
       if (!result.ok) {
+        if (actionType === "change_password" && result.reason !== "locked") {
+          $("passwordChangeStatus").textContent = result.message || "修改失败";
+          return;
+        }
         if (result.reason === "password_required" || result.reason === "bad_password") {
+          if (result.reason === "password_required") { token = ""; saveSession(); }
           $("passwordError").textContent = result.reason === "bad_password" ? result.message : "";
           show("passwordGate");
-        } else if (result.reason === "locked") show("lockedGate");
+        } else if (result.reason === "locked") { $("profileBackdrop").classList.add("hidden"); show("lockedGate"); }
         else if (result.reason === "not_found" || result.reason === "expired") show("failedGate");
         else { $("taskMessage").textContent = result.message || "操作失败"; if (current) render(current); }
         return;
@@ -292,7 +345,13 @@
       if (actionType === "account" && result.records?.[0]?.id) rememberAttempt(result.records[0].id);
       if (actionType === "terminate") rememberAttempt("");
       render(result);
-      if (result.message) $("taskMessage").textContent = result.message;
+      if (actionType === "change_password") {
+        $("changePasswordForm").reset();
+        $("passwordChangeStatus").classList.add("success");
+        $("passwordChangeStatus").textContent = "密码已修改";
+      }
+      if (actionType === "change_password") $("taskMessage").textContent = "";
+      else if (result.message) $("taskMessage").textContent = result.message;
       else if (result.records?.[0]?.status === "received") $("taskMessage").textContent = "验证码已收到";
       else $("taskMessage").textContent = "";
     }
@@ -316,6 +375,41 @@
       authRequestId = sendAction("verify", { password }) || "";
       if (authRequestId) $("passwordSubmit").disabled = true;
       else $("passwordError").textContent = "连接中断，请刷新重试";
+    });
+    function closeProfile() {
+      $("profileBackdrop").classList.add("hidden");
+      $("profileBtn").focus();
+    }
+    $("profileBtn").onclick = () => $("profileBackdrop").classList.remove("hidden");
+    $("profileClose").onclick = closeProfile;
+    $("profileBackdrop").onclick = (event) => { if (event.target === $("profileBackdrop")) closeProfile(); };
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !$("profileBackdrop").classList.contains("hidden")) closeProfile(); });
+    $("passwordFormToggle").onclick = () => {
+      const expanded = $("passwordFormToggle").getAttribute("aria-expanded") === "true";
+      $("passwordFormToggle").setAttribute("aria-expanded", String(!expanded));
+      $("changePasswordForm").classList.toggle("hidden", expanded);
+      $("passwordChangeStatus").textContent = "";
+    };
+    $("changePasswordForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (pending) return;
+      const currentPassword = $("currentPasswordInput").value;
+      const newPassword = $("newPasswordInput").value;
+      if (newPassword !== $("confirmPasswordInput").value) {
+        $("passwordChangeStatus").textContent = "两次新密码不一致";
+        return;
+      }
+      $("passwordChangeStatus").classList.remove("success");
+      $("passwordChangeStatus").textContent = "";
+      pendingAction = "change_password";
+      pendingRequestId = sendAction("change_password", { currentPassword, newPassword }) || "";
+      if (!pendingRequestId) {
+        pendingAction = "";
+        $("passwordChangeStatus").textContent = "连接中断，请刷新重试";
+        return;
+      }
+      pending = true;
+      $("changePasswordSubmit").disabled = true;
     });
     $("getNumberBtn").onclick = () => {
       rememberAttempt("");
@@ -346,7 +440,13 @@
         $("taskMessage").textContent = "连接中断，请刷新重试";
       }
     };
-    $("recordToggle").onclick = () => { recordOpen = !recordOpen; renderRecords(current?.records || []); };
+    let recordIdleTimer;
+    function resetRecordIdleTimer() {
+      clearTimeout(recordIdleTimer);
+      if (recordOpen) recordIdleTimer = setTimeout(() => { recordOpen = false; renderRecords(current?.records || []); }, 30_000);
+    }
+    $("recordToggle").onclick = () => { recordOpen = !recordOpen; renderRecords(current?.records || []); resetRecordIdleTimer(); };
+    $("recordsBody").onclick = () => resetRecordIdleTimer();
     setInterval(renderCountdown, 1000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
     start().catch(() => show("failedGate"));
