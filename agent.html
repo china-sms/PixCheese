@@ -31,7 +31,7 @@
     .number-panel{padding:0;border:0}
     .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
     .number-value{min-width:0;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .number-value.placeholder{font-size:12px;line-height:1.25;font-weight:600;color:#4d5661;white-space:normal}
+    .number-value.placeholder{flex:1;text-align:center;font-size:12px;line-height:1.25;font-weight:600;color:#4d5661;white-space:normal}
     .primary{flex:0 0 auto;min-height:36px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#fff;padding:0 10px;font-size:13px;font-weight:800;white-space:nowrap}
     .primary:hover:not(:disabled){background:#0069d9}
     .task-message{color:#47584e;font-size:12px;margin:4px 0 0}
@@ -66,7 +66,7 @@
     .fee-tag.paid{color:#98601d;background:#fff3df}
     .empty-record{color:var(--muted)!important;padding:12px 4px!important}
     .profile-backdrop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#1d1d1f66;padding:16px}
-    .profile-dialog{width:min(180px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px;background:#fff;padding:10px 14px;box-shadow:0 18px 44px #0003}
+    .profile-dialog{width:min(240px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px;background:#fff;padding:10px 14px;box-shadow:0 18px 44px #0003}
     .profile-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
     .profile-heading h2{font-size:17px;line-height:24px;margin:0}
     .profile-close{width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1}
@@ -112,7 +112,7 @@
         <section class="sms-zone" aria-label="接码">
           <div class="announcement" id="announcement"></div>
           <section class="number-panel" aria-label="获取手机号">
-            <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件。</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
+            <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
             <div class="task-message" id="taskMessage" role="status"></div>
           </section>
           <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
@@ -289,7 +289,7 @@
       const visibleRecord = latest?.id && latest.id === visibleAttemptId && latest.status === "received" && Date.now() < receivedDisplayUntil(latest) ? latest : null;
       if (!active && !visibleRecord && latest?.id === visibleAttemptId) rememberAttempt("");
       const phone = active?.phone || visibleRecord?.phone || "";
-      $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件。";
+      $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件";
       $("phoneValue").classList.toggle("placeholder", !phone);
       $("verifyCard").classList.toggle("hidden", !active && !visibleRecord);
       $("codeValue").textContent = active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
