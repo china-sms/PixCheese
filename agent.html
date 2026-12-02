@@ -134,6 +134,12 @@
     const storageKey = `tusi_agent_${slug}`;
     let stored = {};
     try { stored = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch {}
+    const visibleAttemptKey = `${storageKey}_visible_attempt`;
+    let visibleAttemptId = "";
+    try {
+      if (performance.getEntriesByType("navigation")[0]?.type === "reload") visibleAttemptId = sessionStorage.getItem(visibleAttemptKey) || "";
+      else sessionStorage.removeItem(visibleAttemptKey);
+    } catch {}
     const clientId = /^[A-Za-z0-9_-]{20,160}$/.test(stored.clientId || "") ? stored.clientId : `agent_${crypto.randomUUID().replaceAll("-", "")}`;
     let token = String(stored.token || "");
     let mqttClient;
@@ -142,8 +148,17 @@
     let current = null;
     let pending = false;
     let pendingRequestId = "";
+    let pendingAction = "";
     let authRequestId = "";
     let recordOpen = false;
+
+    function rememberAttempt(id) {
+      visibleAttemptId = String(id || "");
+      try {
+        if (visibleAttemptId) sessionStorage.setItem(visibleAttemptKey, visibleAttemptId);
+        else sessionStorage.removeItem(visibleAttemptKey);
+      } catch {}
+    }
 
     function show(id) {
       for (const name of ["loading", "memberPage", "passwordGate", "lockedGate", "failedGate"]) $(name).classList.toggle("hidden", name !== id);
@@ -224,14 +239,16 @@
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
       const latest = (value.records || [])[0];
-      const phone = active?.phone || latest?.phone || "";
+      if (active?.attemptId) rememberAttempt(active.attemptId);
+      const visibleRecord = latest?.id && latest.id === visibleAttemptId ? latest : null;
+      const phone = active?.phone || visibleRecord?.phone || "";
       $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件。";
       $("phoneValue").classList.toggle("placeholder", !phone);
-      $("verifyCard").classList.toggle("hidden", !active && !latest);
-      $("codeValue").textContent = active ? "01:40" : latest?.code ? formatCode(latest.code) : latest?.status === "timeout" ? "请重新获取" : latest?.status === "terminated" ? "已终止" : "等待获取";
+      $("verifyCard").classList.toggle("hidden", !active && !visibleRecord);
+      $("codeValue").textContent = active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", Boolean(active));
-      $("codeValue").classList.toggle("placeholder", !active && !latest?.code);
-      $("codeCaption").textContent = active ? "等待验证码" : latest?.status === "received" ? "验证码已收到" : latest?.status === "timeout" ? "本次未收到验证码" : latest?.status === "terminated" ? "本次已终止" : "等待验证码";
+      $("codeValue").classList.toggle("placeholder", !active && !visibleRecord?.code);
+      $("codeCaption").textContent = active ? "等待验证码" : visibleRecord?.status === "received" ? "验证码已收到" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active);
       $("getNumberBtn").textContent = pending ? "获取中" : "获取号码";
       $("stopBtn").disabled = pending || !active;
@@ -245,9 +262,10 @@
       try { envelope = JSON.parse(buffer.toString()); } catch { return; }
       const requestId = String(envelope.requestId || "");
       const actionReply = requestId && requestId === pendingRequestId;
+      const actionType = actionReply ? pendingAction : "";
       const authReply = requestId && requestId === authRequestId;
       const finishRequest = () => {
-        if (actionReply) { pending = false; pendingRequestId = ""; }
+        if (actionReply) { pending = false; pendingRequestId = ""; pendingAction = ""; }
         if (authReply) { authRequestId = ""; $("passwordSubmit").disabled = false; }
       };
       if (envelope.kind === "agent_error") {
@@ -271,6 +289,8 @@
       }
       if (current && Number(result.revision || 0) < Number(current.revision || 0)) return;
       if (result.token) { token = result.token; saveSession(); $("passwordInput").value = ""; }
+      if (actionType === "account" && result.records?.[0]?.id) rememberAttempt(result.records[0].id);
+      if (actionType === "terminate") rememberAttempt("");
       render(result);
       if (result.message) $("taskMessage").textContent = result.message;
       else if (result.records?.[0]?.status === "received") $("taskMessage").textContent = "验证码已收到";
@@ -298,13 +318,17 @@
       else $("passwordError").textContent = "连接中断，请刷新重试";
     });
     $("getNumberBtn").onclick = () => {
+      rememberAttempt("");
       pending = true;
+      pendingAction = "account";
       $("getNumberBtn").disabled = true;
       $("getNumberBtn").textContent = "获取中";
       $("taskMessage").textContent = "正在获取号码";
+      if (current) render(current);
       pendingRequestId = sendAction("account") || "";
       if (!pendingRequestId) {
         pending = false;
+        pendingAction = "";
         $("getNumberBtn").disabled = false;
         $("getNumberBtn").textContent = "获取号码";
         $("taskMessage").textContent = "连接中断，请刷新重试";
@@ -312,10 +336,12 @@
     };
     $("stopBtn").onclick = () => {
       pending = true;
+      pendingAction = "terminate";
       $("stopBtn").disabled = true;
       pendingRequestId = sendAction("terminate") || "";
       if (!pendingRequestId) {
         pending = false;
+        pendingAction = "";
         $("stopBtn").disabled = false;
         $("taskMessage").textContent = "连接中断，请刷新重试";
       }
