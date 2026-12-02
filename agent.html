@@ -3,94 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>接码</title>
+  <title>短信托管</title>
   <script src="https://unpkg.com/mqtt@5.12.0/dist/mqtt.min.js"></script>
   <style>
-    :root{color-scheme:light;--ink:#182232;--muted:#667085;--line:#dbe2e9;--blue:#1769d2;--teal:#117e74;--red:#b42332;--page:#edf1f4}
+    :root{color-scheme:light;--ink:#17231e;--muted:#637169;--line:#e1e8e3;--green:#117449;--deep:#173e32;--amber:#a95d16;--red:#b53640;--page:#eaf0ed}
     *{box-sizing:border-box}
     html{min-height:100%;background:var(--page)}
-    body{margin:0;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    body{margin:0;color:var(--ink);background:var(--page);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Arial,sans-serif}
     button,input{font:inherit}
     button{cursor:pointer}
     button:disabled{cursor:not-allowed;opacity:.55}
-    .app{width:min(430px,100%);min-height:100vh;margin:0 auto;background:#fff;padding:10px 10px 24px}
     .hidden{display:none!important}
-    .member-head{display:grid;grid-template-columns:1.12fr .85fr 1.03fr;padding:7px 0 10px;border-bottom:1px solid var(--line)}
-    .member-stat{min-width:0;padding:0 8px;border-left:1px solid var(--line)}
-    .member-stat:first-child{padding-left:2px;border-left:0}
+    .app{width:min(420px,100%);min-height:100vh;margin:0 auto;background:#fff}
+    .member-head{background:var(--deep);color:#fff;padding:18px 17px 16px}
+    .member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:18px}
+    .member-kicker{color:#afcebb;font-size:12px;font-weight:700;margin-bottom:3px}
+    .member-name{font-size:20px;line-height:1.25;margin:0;font-weight:800;overflow-wrap:anywhere}
+    .member-status{flex:0 0 auto;border:1px solid #729687;color:#d8ece1;border-radius:5px;padding:3px 6px;font-size:11px;font-weight:700}
+    .member-status.waiting{border-color:#b9904e;color:#ffe2ab}
+    .member-status.done{border-color:#65a480;color:#d1f6df}
+    .member-stats{display:grid;grid-template-columns:1fr 1.12fr .75fr;border-top:1px solid #45685c;padding-top:12px}
+    .member-stat{min-width:0;padding:0 10px;border-left:1px solid #45685c}
+    .member-stat:first-child{padding-left:0;border-left:0}
     .member-stat:last-child{padding-right:0}
-    .stat-label{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
-    .stat-value{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .stat-value.balance{color:var(--blue)}
-    .stat-value.expiry{font-size:13px}
-    .quota-line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 1px;color:#475467;font-size:12px;border-bottom:1px solid var(--line)}
-    .quota-line strong{color:var(--teal)}
-    .quota-line .price{white-space:nowrap}
-    .announcement{padding:10px 3px;margin:0;border-bottom:1px solid var(--line);white-space:pre-line;color:#344054;font-size:13px;line-height:1.6}
+    .stat-label{display:block;color:#abc9b8;font-size:11px;margin-bottom:4px}
+    .stat-value{display:block;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .stat-value.balance{color:#ffdc9a}
+    .stat-value.expiry{font-size:14px}
+    .price-meta{margin-top:11px;color:#b9d1c3;font-size:12px}
+    .content{padding:0 15px 26px}
+    .announcement{white-space:pre-line;background:#f1f7f3;border-left:3px solid var(--green);border-radius:0 6px 6px 0;color:#315242;font-size:13px;line-height:1.6;padding:10px 12px;margin:14px 0 3px}
     .announcement:empty{display:none}
-    .section-head{display:flex;align-items:center;justify-content:space-between;min-height:39px;font-size:14px;font-weight:800}
-    .section-head small{color:var(--muted);font-size:11px;font-weight:500}
-    .code-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid var(--line)}
-    .code-table tr+tr{border-top:1px solid var(--line)}
-    .code-table th{width:68px;padding:9px 7px;background:#f6f8fa;text-align:left;color:#475467;font-size:12px;white-space:nowrap}
-    .code-table td{padding:6px 7px;min-width:0}
-    .code-table .value{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .code-table .code-value{color:var(--blue)}
-    .code-table .waiting{color:#667085;font-size:13px;font-weight:600}
-    .code-table .action{width:91px;padding-left:0}
-    .primary,.danger{height:35px;border-radius:6px;font-size:13px;font-weight:800;padding:0 10px;white-space:nowrap}
-    .primary{border:1px solid var(--blue);background:var(--blue);color:#fff}
-    .danger{border:1px solid #f4b9bd;background:#fff;color:var(--red)}
-    .code-table .action .primary{width:100%;padding:0 2px}
-    .task-actions{display:flex;justify-content:flex-end;gap:6px;padding:7px 0 0}
-    .task-actions .danger{min-width:90px}
-    .task-message{min-height:26px;margin:5px 0 9px;color:#475467;font-size:12px}
-    .record-toggle{width:100%;height:39px;margin-top:5px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;text-align:left;font-weight:800;color:var(--ink)}
-    .record-toggle span:last-child{color:var(--blue);font-size:12px}
-    .record-row{display:grid;grid-template-columns:88px minmax(0,1fr) 67px;gap:5px;padding:8px 2px;border-bottom:1px solid #edf0f3;align-items:center;font-size:12px}
-    .record-row .time{font-size:11px;color:var(--muted);white-space:nowrap}
-    .record-row .phone{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .record-row .code{display:block;color:var(--blue);font-size:11px}
-    .record-row .fee{text-align:right;white-space:nowrap;font-weight:800}
-    .record-row .fee.free{color:var(--teal)}
-    .record-row .fee.none{color:var(--muted);font-weight:500}
-    .gate{padding:24px 3px}
-    .gate h2{font-size:17px;margin:0 0 5px}
-    .gate p{margin:0 0 17px;color:var(--muted);font-size:13px}
-    .gate input{width:100%;height:41px;padding:0 10px;border:1px solid #c9d4df;border-radius:6px;margin-bottom:9px}
-    .gate .primary{width:100%;height:40px}
-    .error{color:var(--red);font-size:12px;margin:8px 0}
-    .locked{min-height:240px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--red);font-size:18px;font-weight:800}
-    .loading{padding:22px 4px;color:var(--muted)}
-    @media(max-width:355px){.app{padding:8px 6px 20px}.stat-value{font-size:13px}.stat-value.expiry{font-size:12px}.record-row{grid-template-columns:78px minmax(0,1fr) 62px;gap:3px}}
+    .number-panel{padding:17px 0 16px;border-bottom:1px solid var(--line)}
+    .section-label{color:#526057;font-size:12px;font-weight:800;margin-bottom:8px}
+    .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:39px}
+    .number-value{min-width:0;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .number-value.placeholder{font-size:13px;font-weight:600;color:var(--muted);white-space:normal}
+    .primary{flex:0 0 auto;min-height:37px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#fff;padding:0 11px;font-size:13px;font-weight:800;white-space:nowrap}
+    .primary:hover:not(:disabled){background:#0d623d}
+    .task-message{color:#47584e;font-size:12px;margin:9px 0 0}
+    .task-message:empty{display:none}
+    .verify-panel{padding:15px 0 17px;border-bottom:1px solid var(--line)}
+    .verify-head{display:flex;align-items:center;justify-content:space-between;min-height:28px;margin-bottom:9px}
+    .verify-title{font-size:14px;font-weight:800;margin:0}
+    .stop-btn{border:1px solid #edc3c6;border-radius:6px;background:#fff;color:var(--red);padding:5px 10px;font-size:12px;font-weight:800}
+    .verify-area{min-height:88px;border:1px dashed #c9d8cd;border-radius:8px;background:#f7faf8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
+    .code-value{font-size:30px;line-height:1.2;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .code-value.countdown{color:var(--amber)}
+    .code-value.placeholder{color:var(--muted);font-size:16px;font-weight:600;white-space:normal}
+    .verify-caption{font-size:12px;color:var(--muted);margin-top:4px}
+    .records-section{padding-top:17px}
+    .records-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+    .records-title{font-size:14px;font-weight:800;margin:0}
+    .record-toggle{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:5px 0}
+    .records-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid var(--line)}
+    .records-table th{background:#f4f7f5;color:#59685f;font-size:11px;font-weight:700;padding:8px 3px;border-bottom:1px solid var(--line);text-align:center}
+    .records-table td{color:#354139;font-size:11px;text-align:center;padding:9px 3px;border-bottom:1px solid #edf1ee;vertical-align:middle}
+    .records-table tr:last-child td{border-bottom:0}
+    .record-time span,.record-time small{display:block;white-space:nowrap}
+    .record-time small{font-size:11px;color:var(--muted)}
+    .record-phone,.record-code{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+    .record-code{color:var(--green)}
+    .record-code.status{font-size:10px;color:var(--muted);white-space:normal}
+    .fee-tag{display:inline-block;border-radius:5px;padding:3px 4px;white-space:nowrap;font-size:10px;font-weight:700;color:#59685f;background:#eef1ef}
+    .fee-tag.free{color:#0a6b40;background:#e4f4e9}
+    .fee-tag.paid{color:#98601d;background:#fff3df}
+    .empty-record{color:var(--muted)!important;padding:20px 4px!important}
+    .loading,.locked{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
+    .locked{color:var(--red);font-size:17px;font-weight:800}
+    .loading-ring{width:18px;height:18px;border:2px solid #c8dacf;border-top-color:var(--green);border-radius:50%;margin-right:9px;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .gate-head{background:var(--deep);color:#fff;padding:22px 18px 24px}
+    .gate-head span{display:block;color:#afcebb;font-size:12px;font-weight:700;margin-bottom:4px}
+    .gate-head h2{font-size:20px;margin:0;line-height:1.3}
+    .gate-body{padding:25px 18px}
+    .gate-body p{margin:0 0 16px;color:var(--muted);font-size:13px}
+    .gate input{width:100%;height:44px;padding:0 11px;border:1px solid #c9d8ce;border-radius:7px;margin-bottom:10px;outline-color:var(--green)}
+    .gate .primary{width:100%;height:42px}
+    .error{color:var(--red);font-size:12px;margin:10px 0}
+    @media(max-width:355px){.content{padding:0 11px 22px}.member-head{padding:16px 13px}.member-stat{padding:0 6px}.stat-value{font-size:14px}.stat-value.expiry{font-size:12px}.number-value{font-size:17px}.records-table td,.records-table th{font-size:10px;padding-left:2px;padding-right:2px}.record-time small{font-size:10px}}
+    @media(min-width:600px){body{padding:18px 0}.app{min-height:calc(100vh - 36px);border-radius:8px;overflow:hidden;box-shadow:0 12px 35px #1a3b2b14}}
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="loading" id="loading">加载中</div>
+    <div class="loading" id="loading"><span class="loading-ring" aria-hidden="true"></span>加载中</div>
     <div id="memberPage" class="hidden">
       <header class="member-head">
-        <div class="member-stat"><span class="stat-label">会员名</span><strong class="stat-value" id="memberName"></strong></div>
-        <div class="member-stat"><span class="stat-label">余额</span><strong class="stat-value balance" id="balanceValue"></strong></div>
-        <div class="member-stat"><span class="stat-label">到期时间</span><strong class="stat-value expiry" id="expiryValue"></strong></div>
+        <div class="member-top"><div><div class="member-kicker">会员接码</div><h1 class="member-name" id="memberName"></h1></div><span class="member-status" id="taskState">尚未获取</span></div>
+        <div class="member-stats">
+          <div class="member-stat"><span class="stat-label">余额</span><strong class="stat-value balance" id="balanceValue"></strong></div>
+          <div class="member-stat"><span class="stat-label">到期</span><strong class="stat-value expiry" id="expiryValue"></strong></div>
+          <div class="member-stat"><span class="stat-label">本周免费</span><strong class="stat-value" id="quotaValue"></strong></div>
+        </div>
+        <div class="price-meta" id="priceValue"></div>
       </header>
-      <div class="quota-line"><span>本周免费 <strong id="quotaValue"></strong></span><span class="price" id="priceValue"></span></div>
-      <div class="announcement" id="announcement"></div>
-      <div class="section-head"><span>接码</span><small id="taskState">尚未获取</small></div>
-      <table class="code-table" aria-label="接码信息"><tbody>
-        <tr><th>手机号</th><td><div class="value" id="phoneValue">等待获取</div></td><td class="action"><button type="button" class="primary" id="getNumberBtn">获取号码</button></td></tr>
-        <tr><th>验证码</th><td colspan="2"><div class="value code-value waiting" id="codeValue">等待获取</div></td></tr>
-      </tbody></table>
-      <div class="task-actions"><button type="button" class="danger" id="stopBtn" disabled>终止</button></div>
-      <div class="task-message" id="taskMessage"></div>
-      <button type="button" class="record-toggle" id="recordToggle"><span>接码记录</span><span id="recordArrow">展开 ∨</span></button>
-      <div id="recordList" class="hidden"></div>
+      <div class="content">
+        <div class="announcement" id="announcement"></div>
+        <section class="number-panel" aria-label="获取手机号">
+          <div class="section-label">手机号</div>
+          <div class="number-row"><div class="number-value placeholder" id="phoneValue">有时效！获取前请打开软件！</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
+          <div class="task-message" id="taskMessage" role="status"></div>
+        </section>
+        <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
+          <div class="verify-head"><h2 class="verify-title">验证码</h2><button type="button" class="stop-btn hidden" id="stopBtn" disabled>终止本次</button></div>
+          <div class="verify-area"><strong class="code-value placeholder" id="codeValue">等待获取</strong><span class="verify-caption" id="codeCaption">等待验证码</span></div>
+        </section>
+        <section class="records-section" aria-label="消息接收记录">
+          <div class="records-head"><h2 class="records-title">消息接收记录</h2><button type="button" class="record-toggle hidden" id="recordToggle"><span id="recordArrow">查看全部</span></button></div>
+          <table class="records-table"><colgroup><col style="width:23%"><col style="width:35%"><col style="width:20%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无记录</td></tr></tbody></table>
+        </section>
+      </div>
     </div>
     <div class="gate hidden" id="passwordGate">
-      <h2>验证密码</h2>
-      <p>今天首次进入，请输入代理密码</p>
-      <form id="passwordForm"><input id="passwordInput" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" aria-label="代理密码" required /><button type="submit" class="primary">验证</button></form>
-      <div class="error" id="passwordError"></div>
+      <div class="gate-head"><span>会员接码</span><h2>验证密码</h2></div>
+      <div class="gate-body"><p>今天首次进入，请输入代理密码</p><form id="passwordForm"><input id="passwordInput" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" aria-label="代理密码" required /><button type="submit" class="primary" id="passwordSubmit">验证</button></form><div class="error" id="passwordError"></div></div>
     </div>
     <div class="locked hidden" id="lockedGate">联系代理解锁</div>
     <div class="locked hidden" id="failedGate">加载失败，请联系客服</div>
@@ -115,6 +142,8 @@
     let publicKey;
     let current = null;
     let pending = false;
+    let pendingRequestId = "";
+    let authRequestId = "";
     let recordOpen = false;
 
     function show(id) {
@@ -137,12 +166,23 @@
       if (!mqttClient?.connected || !publicKey) return false;
       const requestId = `agent_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
       mqttClient.publish(`${CONFIG.topicRoot}/auth/request`, JSON.stringify({ kind: "agent", action, slug, clientId, token, publicKey, requestId, ...extra }), { qos: 1, retain: false });
-      return true;
+      return requestId;
     }
     function formatMoney(cents) { return `¥${(Number(cents || 0) / 100).toFixed(2)}`; }
+    function formatPhone(value) {
+      const raw = String(value || "");
+      return /^\d{11}$/.test(raw) ? raw.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1 $2 $3") : raw;
+    }
+    function formatCode(value) {
+      const raw = String(value || "");
+      return /^\d{6}$/.test(raw) ? raw.replace(/^(\d{3})(\d{3})$/, "$1 $2") : raw;
+    }
     function formatTime(iso) {
       const date = new Date(iso);
-      return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(date).replaceAll("/", ".");
+      if (Number.isNaN(date.getTime())) return ["", ""];
+      const parts = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+      const part = (type) => parts.find((item) => item.type === type)?.value || "";
+      return [`${part("year")}.${part("month")}.${part("day")}`, `${part("hour")}:${part("minute")}`];
     }
     function renderCountdown() {
       if (!current?.active) return;
@@ -150,13 +190,27 @@
       $("codeValue").textContent = seconds ? `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}` : "请重新获取";
     }
     function renderRecords(records) {
-      $("recordList").replaceChildren(...records.map((record) => {
-        const row = document.createElement("div"); row.className = "record-row";
-        const time = document.createElement("div"); time.className = "time"; time.textContent = formatTime(record.codeAt || record.time);
-        const detail = document.createElement("div"); detail.className = "phone"; detail.textContent = record.phone;
-        const code = document.createElement("span"); code.className = "code"; code.textContent = record.code || ({ pending: "等待验证码", terminated: "已终止", timeout: "请重新获取", insufficient_balance: "余额不足" }[record.status] || "未接"); detail.append(code);
-        const fee = document.createElement("div"); fee.className = `fee ${record.free ? "free" : record.status !== "received" ? "none" : ""}`; fee.textContent = record.status !== "received" ? "未扣费" : record.free ? "免费额度" : formatMoney(record.feeCents);
-        row.append(time, detail, fee); return row;
+      $("recordToggle").classList.toggle("hidden", records.length <= 3);
+      $("recordArrow").textContent = recordOpen ? "收起" : "查看全部";
+      if (!records.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td"); cell.colSpan = 4; cell.className = "empty-record"; cell.textContent = "暂无记录";
+        row.append(cell); $("recordList").replaceChildren(row); return;
+      }
+      $("recordList").replaceChildren(...(recordOpen ? records : records.slice(0, 3)).map((record) => {
+        const row = document.createElement("tr");
+        const time = document.createElement("td"); time.className = "record-time";
+        const [dateText, timeText] = formatTime(record.codeAt || record.time);
+        const date = document.createElement("span"); date.textContent = dateText;
+        const clock = document.createElement("small"); clock.textContent = timeText;
+        time.append(date, clock);
+        const phone = document.createElement("td"); phone.className = "record-phone"; phone.textContent = formatPhone(record.phone);
+        const code = document.createElement("td"); code.className = `record-code${record.code ? "" : " status"}`;
+        code.textContent = record.code ? formatCode(record.code) : ({ pending: "等待中", terminated: "已终止", timeout: "请更换", insufficient_balance: "余额不足" }[record.status] || "未接");
+        const fee = document.createElement("td");
+        const tag = document.createElement("span"); tag.className = `fee-tag ${record.status !== "received" ? "" : record.free ? "free" : "paid"}`;
+        tag.textContent = record.status !== "received" ? "未扣费" : record.free ? "免费额度" : formatMoney(record.feeCents);
+        fee.append(tag); row.append(time, phone, code, fee); return row;
       }));
     }
     function render(value) {
@@ -166,17 +220,26 @@
       $("memberName").textContent = agent.name;
       $("balanceValue").textContent = formatMoney(agent.balanceCents);
       $("expiryValue").textContent = agent.expiry.replaceAll("-", ".");
-      $("quotaValue").textContent = `${agent.freeRemaining} / 1`;
+      $("quotaValue").textContent = `${agent.freeRemaining}/1`;
       $("priceValue").textContent = `成功收码 ${formatMoney(agent.priceCents)} / 次`;
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
       const latest = (value.records || [])[0];
-      $("phoneValue").textContent = active?.phone || latest?.phone || "等待获取";
-      $("codeValue").textContent = active ? "正在等待验证码" : latest?.code || "等待获取";
-      $("codeValue").classList.toggle("waiting", !latest?.code || Boolean(active));
-      $("taskState").textContent = active ? "等待验证码" : latest?.status === "received" ? "已收码" : "尚未获取";
+      const phone = active?.phone || latest?.phone || "";
+      $("phoneValue").textContent = phone ? formatPhone(phone) : "有时效！获取前请打开软件！";
+      $("phoneValue").classList.toggle("placeholder", !phone);
+      $("verifyCard").classList.toggle("hidden", !active && !latest);
+      $("codeValue").textContent = active ? "01:40" : latest?.code ? formatCode(latest.code) : latest?.status === "timeout" ? "请重新获取" : latest?.status === "terminated" ? "已终止" : "等待获取";
+      $("codeValue").classList.toggle("countdown", Boolean(active));
+      $("codeValue").classList.toggle("placeholder", !active && !latest?.code);
+      $("codeCaption").textContent = active ? "等待验证码" : latest?.status === "received" ? "验证码已收到" : latest?.status === "timeout" ? "本次未收到验证码" : latest?.status === "terminated" ? "本次已终止" : "等待验证码";
+      $("taskState").textContent = agent.maintenance ? "系统维护" : active ? "等待验证码" : latest?.status === "received" ? "已收码" : latest?.status === "timeout" ? "请重新获取" : "尚未获取";
+      $("taskState").classList.toggle("waiting", Boolean(active));
+      $("taskState").classList.toggle("done", !active && latest?.status === "received");
       $("getNumberBtn").disabled = pending || Boolean(active);
+      $("getNumberBtn").textContent = pending ? "获取中" : "获取号码";
       $("stopBtn").disabled = pending || !active;
+      $("stopBtn").classList.toggle("hidden", !active);
       renderRecords(value.records || []);
       renderCountdown();
       show("memberPage");
@@ -184,11 +247,23 @@
     async function onMessage(buffer) {
       let envelope;
       try { envelope = JSON.parse(buffer.toString()); } catch { return; }
-      if (envelope.kind === "agent_error") { pending = false; $("taskMessage").textContent = envelope.message || "连接失败，请刷新重试"; return; }
+      const requestId = String(envelope.requestId || "");
+      const actionReply = requestId && requestId === pendingRequestId;
+      const authReply = requestId && requestId === authRequestId;
+      const finishRequest = () => {
+        if (actionReply) { pending = false; pendingRequestId = ""; }
+        if (authReply) { authRequestId = ""; $("passwordSubmit").disabled = false; }
+      };
+      if (envelope.kind === "agent_error") {
+        finishRequest();
+        if (current) { render(current); $("taskMessage").textContent = envelope.message || "连接失败，请刷新重试"; }
+        else $("passwordError").textContent = envelope.message || "连接失败，请刷新重试";
+        return;
+      }
       if (envelope.kind !== "agent" || !envelope.sealed) return;
       let result;
       try { result = await decrypt(envelope.sealed); } catch { return; }
-      pending = false;
+      finishRequest();
       if (!result.ok) {
         if (result.reason === "password_required" || result.reason === "bad_password") {
           $("passwordError").textContent = result.reason === "bad_password" ? result.message : "";
@@ -216,10 +291,40 @@
       mqttClient.on("message", (topic, body) => { if (topic === `${CONFIG.topicRoot}/auth/result/${clientId}`) onMessage(body); });
       mqttClient.on("error", () => { if (!current) show("failedGate"); });
     }
-    $("passwordForm").addEventListener("submit", (event) => { event.preventDefault(); const password = $("passwordInput").value; if (password) { $("passwordError").textContent = "验证中"; sendAction("verify", { password }); } });
-    $("getNumberBtn").onclick = () => { pending = true; $("getNumberBtn").disabled = true; $("taskMessage").textContent = "正在获取号码"; if (!sendAction("account")) { pending = false; $("taskMessage").textContent = "连接中断，请刷新重试"; } };
-    $("stopBtn").onclick = () => { pending = true; $("stopBtn").disabled = true; sendAction("terminate"); };
-    $("recordToggle").onclick = () => { recordOpen = !recordOpen; $("recordList").classList.toggle("hidden", !recordOpen); $("recordArrow").textContent = recordOpen ? "收起 ∧" : "展开 ∨"; };
+    $("passwordForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (authRequestId) return;
+      const password = $("passwordInput").value;
+      if (!password) return;
+      $("passwordError").textContent = "验证中";
+      authRequestId = sendAction("verify", { password }) || "";
+      if (authRequestId) $("passwordSubmit").disabled = true;
+      else $("passwordError").textContent = "连接中断，请刷新重试";
+    });
+    $("getNumberBtn").onclick = () => {
+      pending = true;
+      $("getNumberBtn").disabled = true;
+      $("getNumberBtn").textContent = "获取中";
+      $("taskMessage").textContent = "正在获取号码";
+      pendingRequestId = sendAction("account") || "";
+      if (!pendingRequestId) {
+        pending = false;
+        $("getNumberBtn").disabled = false;
+        $("getNumberBtn").textContent = "获取号码";
+        $("taskMessage").textContent = "连接中断，请刷新重试";
+      }
+    };
+    $("stopBtn").onclick = () => {
+      pending = true;
+      $("stopBtn").disabled = true;
+      pendingRequestId = sendAction("terminate") || "";
+      if (!pendingRequestId) {
+        pending = false;
+        $("stopBtn").disabled = false;
+        $("taskMessage").textContent = "连接中断，请刷新重试";
+      }
+    };
+    $("recordToggle").onclick = () => { recordOpen = !recordOpen; renderRecords(current?.records || []); };
     setInterval(renderCountdown, 1000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
     start().catch(() => show("failedGate"));
