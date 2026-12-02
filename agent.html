@@ -183,8 +183,8 @@
     function rememberAttempt(id) {
       visibleAttemptId = String(id || "");
     }
-    function saveSession() {
-      try { localStorage.setItem(storageKey, JSON.stringify({ clientId, token })); } catch {}
+    function saveSession(persistedToken = token) {
+      try { localStorage.setItem(storageKey, JSON.stringify({ clientId, token: persistedToken })); } catch {}
     }
 
     function show(id) {
@@ -341,7 +341,7 @@
         return;
       }
       if (current && Number(result.revision || 0) < Number(current.revision || 0)) return;
-      if (result.token) { token = result.token; saveSession(); $("passwordInput").value = ""; }
+      if (result.token) { token = result.token; saveSession(actionType === "change_password" ? "" : token); $("passwordInput").value = ""; }
       if (actionType === "account" && result.records?.[0]?.id) rememberAttempt(result.records[0].id);
       if (actionType === "terminate") rememberAttempt("");
       render(result);
