@@ -31,7 +31,7 @@
     .number-panel{padding:0;border:0}
     .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
     .number-value{min-width:0;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .number-value.placeholder{flex:1;text-align:center;font-size:12px;line-height:1.25;font-weight:600;color:#4d5661;white-space:normal}
+    .number-value.placeholder{flex:1;text-align:center;font-size:16px;line-height:1.2;font-weight:700;color:#4d5661;white-space:normal}
     .primary{flex:0 0 auto;min-height:36px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#fff;padding:0 10px;font-size:13px;font-weight:800;white-space:nowrap}
     .primary:hover:not(:disabled){background:#0069d9}
     .task-message{color:#47584e;font-size:12px;margin:4px 0 0}
@@ -120,9 +120,9 @@
             <div class="verify-area"><strong class="code-value placeholder" id="codeValue">等待获取</strong><span class="verify-caption" id="codeCaption">等待验证码</span></div>
           </section>
         </section>
-        <section class="records-section" aria-label="记录">
-          <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开记录"><span class="records-title">记录</span><span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span></button>
-          <div id="recordsBody" class="hidden"><table class="records-table"><colgroup><col style="width:30%"><col style="width:32%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无记录</td></tr></tbody></table></div>
+        <section class="records-section" aria-label="明细记录">
+          <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开明细记录"><span class="records-title">明细记录</span><span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span></button>
+          <div id="recordsBody" class="hidden"><table class="records-table"><colgroup><col style="width:30%"><col style="width:32%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无明细记录</td></tr></tbody></table></div>
         </section>
       </div>
       <div class="profile-backdrop hidden" id="profileBackdrop">
@@ -245,11 +245,11 @@
     }
     function renderRecords(records) {
       $("recordToggle").setAttribute("aria-expanded", String(recordOpen));
-      $("recordToggle").setAttribute("aria-label", recordOpen ? "收起记录" : "展开记录");
+      $("recordToggle").setAttribute("aria-label", recordOpen ? "收起明细记录" : "展开明细记录");
       $("recordsBody").classList.toggle("hidden", !recordOpen);
       if (!records.length) {
         const row = document.createElement("tr");
-        const cell = document.createElement("td"); cell.colSpan = 4; cell.className = "empty-record"; cell.textContent = "暂无记录";
+        const cell = document.createElement("td"); cell.colSpan = 4; cell.className = "empty-record"; cell.textContent = "暂无明细记录";
         row.append(cell); $("recordList").replaceChildren(row); return;
       }
       $("recordList").replaceChildren(...records.map((record) => {
