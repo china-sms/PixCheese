@@ -15,50 +15,47 @@
     button:disabled{cursor:not-allowed;opacity:.55}
     .hidden{display:none!important}
     .app{width:min(420px,100%);min-height:100vh;margin:0 auto;background:#fff}
-    .member-head{background:var(--deep);color:#fff;padding:18px 17px 16px}
-    .member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:18px}
-    .member-kicker{color:#afcebb;font-size:12px;font-weight:700;margin-bottom:3px}
-    .member-name{font-size:20px;line-height:1.25;margin:0;font-weight:800;overflow-wrap:anywhere}
-    .member-status{flex:0 0 auto;border:1px solid #729687;color:#d8ece1;border-radius:5px;padding:3px 6px;font-size:11px;font-weight:700}
-    .member-status.waiting{border-color:#b9904e;color:#ffe2ab}
-    .member-status.done{border-color:#65a480;color:#d1f6df}
-    .member-stats{display:grid;grid-template-columns:1fr 1.12fr .75fr;border-top:1px solid #45685c;padding-top:12px}
-    .member-stat{min-width:0;padding:0 10px;border-left:1px solid #45685c}
+    .member-head{background:var(--deep);color:#fff;padding:10px 12px 9px}
+    .member-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #45685c}
+    .member-kicker{color:#afcebb;font-size:11px;font-weight:700;margin-bottom:1px}
+    .member-name{font-size:17px;line-height:1.2;margin:0;font-weight:800;overflow-wrap:anywhere}
+    .member-stats{display:grid;grid-template-columns:1.12fr .84fr 1fr}
+    .member-stat{min-width:0;padding:0 8px;border-left:1px solid #45685c}
     .member-stat:first-child{padding-left:0;border-left:0}
     .member-stat:last-child{padding-right:0}
-    .stat-label{display:block;color:#abc9b8;font-size:11px;margin-bottom:4px}
-    .stat-value{display:block;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .stat-label{display:block;color:#abc9b8;font-size:11px;margin-bottom:1px}
+    .stat-value{display:block;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
     .stat-value.balance{color:#ffdc9a}
-    .stat-value.expiry{font-size:14px}
-    .price-meta{margin-top:11px;color:#b9d1c3;font-size:12px}
-    .content{padding:0 15px 26px}
-    .announcement{white-space:pre-line;background:#f1f7f3;border-left:3px solid var(--green);border-radius:0 6px 6px 0;color:#315242;font-size:13px;line-height:1.6;padding:10px 12px;margin:14px 0 3px}
+    .stat-value.expiry{font-size:12px}
+    .stat-value.price{font-size:13px}
+    .content{padding:0 12px 14px}
+    .announcement{white-space:pre-line;background:#f1f7f3;border-left:3px solid var(--green);border-radius:0 6px 6px 0;color:#315242;font-size:13px;line-height:1.4;padding:6px 8px;margin:8px 0 0}
     .announcement:empty{display:none}
-    .number-panel{padding:17px 0 16px;border-bottom:1px solid var(--line)}
-    .section-label{color:#526057;font-size:12px;font-weight:800;margin-bottom:8px}
-    .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:39px}
-    .number-value{min-width:0;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .number-value.placeholder{font-size:13px;font-weight:600;color:var(--muted);white-space:normal}
-    .primary{flex:0 0 auto;min-height:37px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#fff;padding:0 11px;font-size:13px;font-weight:800;white-space:nowrap}
+    .number-panel{padding:8px 0;border-bottom:1px solid var(--line)}
+    .section-label{color:#526057;font-size:12px;font-weight:800;margin-bottom:3px}
+    .number-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+    .number-value{min-width:0;color:var(--ink);font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .number-value.placeholder{font-size:12px;line-height:1.35;font-weight:600;color:var(--muted);white-space:normal}
+    .primary{flex:0 0 auto;min-height:34px;border:1px solid var(--green);border-radius:7px;background:var(--green);color:#fff;padding:0 9px;font-size:13px;font-weight:800;white-space:nowrap}
     .primary:hover:not(:disabled){background:#0d623d}
-    .task-message{color:#47584e;font-size:12px;margin:9px 0 0}
+    .task-message{color:#47584e;font-size:12px;margin:4px 0 0}
     .task-message:empty{display:none}
-    .verify-panel{padding:15px 0 17px;border-bottom:1px solid var(--line)}
-    .verify-head{display:flex;align-items:center;justify-content:space-between;min-height:28px;margin-bottom:9px}
+    .verify-panel{padding:8px 0;border-bottom:1px solid var(--line)}
+    .verify-head{display:flex;align-items:center;justify-content:space-between;min-height:23px;margin-bottom:4px}
     .verify-title{font-size:14px;font-weight:800;margin:0}
-    .stop-btn{border:1px solid #edc3c6;border-radius:6px;background:#fff;color:var(--red);padding:5px 10px;font-size:12px;font-weight:800}
-    .verify-area{min-height:88px;border:1px dashed #c9d8cd;border-radius:8px;background:#f7faf8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
-    .code-value{font-size:30px;line-height:1.2;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .stop-btn{border:1px solid #edc3c6;border-radius:6px;background:#fff;color:var(--red);padding:4px 8px;font-size:12px;font-weight:800}
+    .verify-area{min-height:62px;border:1px dashed #c9d8cd;border-radius:8px;background:#f7faf8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center}
+    .code-value{font-size:27px;line-height:1.15;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
     .code-value.countdown{color:var(--amber)}
     .code-value.placeholder{color:var(--muted);font-size:16px;font-weight:600;white-space:normal}
-    .verify-caption{font-size:12px;color:var(--muted);margin-top:4px}
-    .records-section{padding-top:17px}
-    .records-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+    .verify-caption{font-size:11px;color:var(--muted);margin-top:1px}
+    .records-section{padding-top:8px}
+    .records-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
     .records-title{font-size:14px;font-weight:800;margin:0}
-    .record-toggle{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:5px 0}
+    .record-toggle{border:0;background:transparent;color:var(--green);font-size:12px;font-weight:800;padding:3px 0}
     .records-table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid var(--line)}
-    .records-table th{background:#f4f7f5;color:#59685f;font-size:11px;font-weight:700;padding:8px 3px;border-bottom:1px solid var(--line);text-align:center}
-    .records-table td{color:#354139;font-size:11px;text-align:center;padding:9px 3px;border-bottom:1px solid #edf1ee;vertical-align:middle}
+    .records-table th{background:#f4f7f5;color:#59685f;font-size:11px;font-weight:700;padding:5px 3px;border-bottom:1px solid var(--line);text-align:center}
+    .records-table td{color:#354139;font-size:11px;text-align:center;padding:6px 3px;border-bottom:1px solid #edf1ee;vertical-align:middle}
     .records-table tr:last-child td{border-bottom:0}
     .record-time span,.record-time small{display:block;white-space:nowrap}
     .record-time small{font-size:11px;color:var(--muted)}
@@ -68,20 +65,20 @@
     .fee-tag{display:inline-block;border-radius:5px;padding:3px 4px;white-space:nowrap;font-size:10px;font-weight:700;color:#59685f;background:#eef1ef}
     .fee-tag.free{color:#0a6b40;background:#e4f4e9}
     .fee-tag.paid{color:#98601d;background:#fff3df}
-    .empty-record{color:var(--muted)!important;padding:20px 4px!important}
+    .empty-record{color:var(--muted)!important;padding:12px 4px!important}
     .loading,.locked{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
     .locked{color:var(--red);font-size:17px;font-weight:800}
     .loading-ring{width:18px;height:18px;border:2px solid #c8dacf;border-top-color:var(--green);border-radius:50%;margin-right:9px;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
-    .gate-head{background:var(--deep);color:#fff;padding:22px 18px 24px}
+    .gate-head{background:var(--deep);color:#fff;padding:14px 12px}
     .gate-head span{display:block;color:#afcebb;font-size:12px;font-weight:700;margin-bottom:4px}
     .gate-head h2{font-size:20px;margin:0;line-height:1.3}
-    .gate-body{padding:25px 18px}
-    .gate-body p{margin:0 0 16px;color:var(--muted);font-size:13px}
-    .gate input{width:100%;height:44px;padding:0 11px;border:1px solid #c9d8ce;border-radius:7px;margin-bottom:10px;outline-color:var(--green)}
-    .gate .primary{width:100%;height:42px}
+    .gate-body{padding:14px 12px}
+    .gate-body p{margin:0 0 8px;color:var(--muted);font-size:13px}
+    .gate input{width:100%;height:40px;padding:0 10px;border:1px solid #c9d8ce;border-radius:7px;margin-bottom:6px;outline-color:var(--green)}
+    .gate .primary{width:100%;height:38px}
     .error{color:var(--red);font-size:12px;margin:10px 0}
-    @media(max-width:355px){.content{padding:0 11px 22px}.member-head{padding:16px 13px}.member-stat{padding:0 6px}.stat-value{font-size:14px}.stat-value.expiry{font-size:12px}.number-value{font-size:17px}.records-table td,.records-table th{font-size:10px;padding-left:2px;padding-right:2px}.record-time small{font-size:10px}}
+    @media(max-width:355px){.content{padding:0 10px 12px}.member-head{padding:9px 10px}.member-stat{padding:0 5px}.stat-value{font-size:13px}.stat-value.expiry{font-size:11px}.stat-value.price{font-size:12px}.number-value{font-size:17px}.records-table td,.records-table th{font-size:10px;padding-left:2px;padding-right:2px}.record-time small{font-size:10px}}
     @media(min-width:600px){body{padding:18px 0}.app{min-height:calc(100vh - 36px);border-radius:8px;overflow:hidden;box-shadow:0 12px 35px #1a3b2b14}}
   </style>
 </head>
@@ -90,27 +87,29 @@
     <div class="loading" id="loading"><span class="loading-ring" aria-hidden="true"></span>加载中</div>
     <div id="memberPage" class="hidden">
       <header class="member-head">
-        <div class="member-top"><div><div class="member-kicker">会员接码</div><h1 class="member-name" id="memberName"></h1></div><span class="member-status" id="taskState">尚未获取</span></div>
-        <div class="member-stats">
+        <div class="member-top">
+          <div class="member-stat"><span class="member-kicker">会员</span><h1 class="member-name" id="memberName"></h1></div>
           <div class="member-stat"><span class="stat-label">余额</span><strong class="stat-value balance" id="balanceValue"></strong></div>
+        </div>
+        <div class="member-stats">
           <div class="member-stat"><span class="stat-label">到期</span><strong class="stat-value expiry" id="expiryValue"></strong></div>
           <div class="member-stat"><span class="stat-label">本周免费</span><strong class="stat-value" id="quotaValue"></strong></div>
+          <div class="member-stat"><span class="stat-label">价格</span><strong class="stat-value price" id="priceValue"></strong></div>
         </div>
-        <div class="price-meta" id="priceValue"></div>
       </header>
       <div class="content">
         <div class="announcement" id="announcement"></div>
         <section class="number-panel" aria-label="获取手机号">
           <div class="section-label">手机号</div>
-          <div class="number-row"><div class="number-value placeholder" id="phoneValue">有时效！获取前请打开软件！</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
+          <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件。</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
           <div class="task-message" id="taskMessage" role="status"></div>
         </section>
         <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
           <div class="verify-head"><h2 class="verify-title">验证码</h2><button type="button" class="stop-btn hidden" id="stopBtn" disabled>终止本次</button></div>
           <div class="verify-area"><strong class="code-value placeholder" id="codeValue">等待获取</strong><span class="verify-caption" id="codeCaption">等待验证码</span></div>
         </section>
-        <section class="records-section" aria-label="消息接收记录">
-          <div class="records-head"><h2 class="records-title">消息接收记录</h2><button type="button" class="record-toggle hidden" id="recordToggle"><span id="recordArrow">查看全部</span></button></div>
+        <section class="records-section" aria-label="记录">
+          <div class="records-head"><h2 class="records-title">记录</h2><button type="button" class="record-toggle hidden" id="recordToggle"><span id="recordArrow">查看全部</span></button></div>
           <table class="records-table"><colgroup><col style="width:23%"><col style="width:35%"><col style="width:20%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无记录</td></tr></tbody></table>
         </section>
       </div>
@@ -221,21 +220,18 @@
       $("balanceValue").textContent = formatMoney(agent.balanceCents);
       $("expiryValue").textContent = agent.expiry.replaceAll("-", ".");
       $("quotaValue").textContent = `${agent.freeRemaining}/1`;
-      $("priceValue").textContent = `成功收码 ${formatMoney(agent.priceCents)} / 次`;
+      $("priceValue").textContent = `${formatMoney(agent.priceCents)}/次`;
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
       const latest = (value.records || [])[0];
       const phone = active?.phone || latest?.phone || "";
-      $("phoneValue").textContent = phone ? formatPhone(phone) : "有时效！获取前请打开软件！";
+      $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件。";
       $("phoneValue").classList.toggle("placeholder", !phone);
       $("verifyCard").classList.toggle("hidden", !active && !latest);
       $("codeValue").textContent = active ? "01:40" : latest?.code ? formatCode(latest.code) : latest?.status === "timeout" ? "请重新获取" : latest?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", Boolean(active));
       $("codeValue").classList.toggle("placeholder", !active && !latest?.code);
       $("codeCaption").textContent = active ? "等待验证码" : latest?.status === "received" ? "验证码已收到" : latest?.status === "timeout" ? "本次未收到验证码" : latest?.status === "terminated" ? "本次已终止" : "等待验证码";
-      $("taskState").textContent = agent.maintenance ? "系统维护" : active ? "等待验证码" : latest?.status === "received" ? "已收码" : latest?.status === "timeout" ? "请重新获取" : "尚未获取";
-      $("taskState").classList.toggle("waiting", Boolean(active));
-      $("taskState").classList.toggle("done", !active && latest?.status === "received");
       $("getNumberBtn").disabled = pending || Boolean(active);
       $("getNumberBtn").textContent = pending ? "获取中" : "获取号码";
       $("stopBtn").disabled = pending || !active;
