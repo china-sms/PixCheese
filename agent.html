@@ -160,6 +160,7 @@
       password: "xg0Cl7HIZlqLq07qD94UzkJZ",
       topicRoot: "pixcheese",
     };
+    const MAINTENANCE_MESSAGE = "系统正在维护，请联系客服";
     const $ = (id) => document.getElementById(id);
     const slug = location.hash.replace(/^#\/?/, "").trim();
     const validSlug = /^[A-Za-z0-9_-]{20,100}$/.test(slug);
@@ -289,14 +290,15 @@
       const visibleRecord = latest?.id && latest.id === visibleAttemptId && latest.status === "received" && Date.now() < receivedDisplayUntil(latest) ? latest : null;
       if (!active && !visibleRecord && latest?.id === visibleAttemptId) rememberAttempt("");
       const phone = active?.phone || visibleRecord?.phone || "";
-      $("phoneValue").textContent = phone ? formatPhone(phone) : "号码有时效！获取前请打开软件";
+      $("phoneValue").textContent = phone ? formatPhone(phone) : agent.maintenance ? MAINTENANCE_MESSAGE : "号码有时效！获取前请打开软件";
       $("phoneValue").classList.toggle("placeholder", !phone);
+      if (agent.maintenance) $("taskMessage").textContent = "";
       $("verifyCard").classList.toggle("hidden", !active && !visibleRecord);
       $("codeValue").textContent = active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", Boolean(active));
       $("codeValue").classList.toggle("placeholder", !active && !visibleRecord?.code);
       $("codeCaption").textContent = active ? "等待验证码" : visibleRecord?.status === "received" ? "验证码已收到" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
-      $("getNumberBtn").disabled = pending || Boolean(active);
+      $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
       $("getNumberBtn").textContent = pending ? "获取中" : "获取号码";
       $("stopBtn").disabled = pending || !active;
       $("stopBtn").classList.toggle("hidden", !active);
@@ -337,6 +339,7 @@
           show("passwordGate");
         } else if (result.reason === "locked") { $("profileBackdrop").classList.add("hidden"); show("lockedGate"); }
         else if (result.reason === "not_found" || result.reason === "expired") show("failedGate");
+        else if (result.reason === "maintenance" && current) render({ ...current, agent: { ...current.agent, maintenance: true } });
         else { $("taskMessage").textContent = result.message || "操作失败"; if (current) render(current); }
         return;
       }
@@ -350,7 +353,7 @@
         $("passwordChangeStatus").classList.add("success");
         $("passwordChangeStatus").textContent = "密码已修改";
       }
-      if (actionType === "change_password") $("taskMessage").textContent = "";
+      if (actionType === "change_password" || result.reason === "maintenance" || result.agent?.maintenance) $("taskMessage").textContent = "";
       else if (result.message) $("taskMessage").textContent = result.message;
       else if (result.records?.[0]?.status === "received") $("taskMessage").textContent = "验证码已收到";
       else $("taskMessage").textContent = "";
