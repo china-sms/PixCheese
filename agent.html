@@ -285,8 +285,9 @@
       $("profileBalanceValue").textContent = formatMoney(agent.balanceCents);
       const expiry = String(agent.expiry || "");
       $("expiryValue").textContent = /^\d{4}-\d{2}-\d{2}$/.test(expiry) ? expiry.slice(2) : expiry;
-      $("quotaValue").textContent = `${agent.freeRemaining}/3`;
-      $("profileQuotaValue").textContent = `${agent.freeRemaining}/3`;
+      const freeLimit = Number.isInteger(agent.freeLimit) ? agent.freeLimit : 3;
+      $("quotaValue").textContent = `${agent.freeRemaining}/${freeLimit}`;
+      $("profileQuotaValue").textContent = `${agent.freeRemaining}/${freeLimit}`;
       $("priceValue").textContent = formatMoney(agent.priceCents);
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
