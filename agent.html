@@ -228,7 +228,14 @@
       const part = (type) => parts.find((item) => item.type === type)?.value || "";
       return [`${part("year")}.${part("month")}.${part("day")}`, `${part("hour")}:${part("minute")}`];
     }
+    function canTerminate(active) {
+      const startedAt = Date.parse(active?.startedAt || "");
+      return Number.isFinite(startedAt) && Date.now() - startedAt >= 60_000;
+    }
     function renderCountdown() {
+      const showStop = canTerminate(current?.active);
+      $("stopBtn").classList.toggle("hidden", !showStop);
+      $("stopBtn").disabled = pending || !showStop;
       if (!current?.active) {
         const latest = current?.records?.[0];
         if (latest?.id === visibleAttemptId && latest.status === "received" && Date.now() >= receivedDisplayUntil(latest)) {
@@ -287,6 +294,7 @@
       if (restoreAfterReload && !visibleAttemptId && latest?.id) rememberAttempt(latest.id);
       restoreAfterReload = false;
       if (active?.attemptId) rememberAttempt(active.attemptId);
+      if (!visibleAttemptId && !pending && latest?.status === "received" && Date.now() < receivedDisplayUntil(latest)) rememberAttempt(latest.id);
       const visibleRecord = latest?.id && latest.id === visibleAttemptId && latest.status === "received" && Date.now() < receivedDisplayUntil(latest) ? latest : null;
       if (!active && !visibleRecord && latest?.id === visibleAttemptId) rememberAttempt("");
       const phone = active?.phone || visibleRecord?.phone || "";
@@ -300,8 +308,6 @@
       $("codeCaption").textContent = active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
       $("getNumberBtn").textContent = pending ? "获取中" : "获取号码";
-      $("stopBtn").disabled = pending || !active;
-      $("stopBtn").classList.toggle("hidden", !active);
       renderRecords(value.records || []);
       renderCountdown();
       show("memberPage");
@@ -431,6 +437,7 @@
       }
     };
     $("stopBtn").onclick = () => {
+      if (pending || !canTerminate(current?.active)) return;
       pending = true;
       pendingAction = "terminate";
       $("stopBtn").disabled = true;
