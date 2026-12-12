@@ -17,6 +17,7 @@
     .hidden{display:none!important}
     .app{width:min(420px,100%);min-height:100vh;margin:0 auto;background:var(--page)}
     .member-head{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;margin:8px 8px 0;padding:9px 7px;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 1px 3px #1118270b}
+    .member-head,.records-section{display:none!important}
     .fixed-brand{font-size:17px;font-weight:800;color:var(--ink)}
     .member-head .member-stat:nth-child(2),.member-head .profile-open{display:none}
     .member-stat{min-width:0;height:43px;padding:2px 4px;border-left:1px solid var(--line)}
@@ -238,6 +239,7 @@
     }
     function renderCountdown() {
       const fixed = current?.agent?.fixedCodeLimit === 2;
+      if (fixed) return;
       const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
       const showStop = canTerminate(current?.active);
       $("stopBtn").classList.toggle("hidden", fixed || !showStop);
@@ -319,8 +321,8 @@
       $("phoneValue").classList.toggle("placeholder", !phone);
       if (agent.maintenance) $("taskMessage").textContent = "";
       $("verifyCard").classList.toggle("hidden", fixed ? !phone : !active && !visibleRecord);
-      $("codeValue").textContent = fixed && visibleRecord?.code ? formatCode(visibleRecord.code) : active ? "01:40" : fixed && agent.fixedCodeRemaining === 0 ? "使用结束" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
-      $("codeValue").classList.toggle("countdown", Boolean(active));
+      $("codeValue").textContent = fixed ? visibleRecord?.code ? formatCode(visibleRecord.code) : agent.fixedCodeRemaining === 0 ? "使用结束" : "等待接收" : active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
+      $("codeValue").classList.toggle("countdown", !fixed && Boolean(active));
       $("codeValue").classList.toggle("placeholder", !active && !visibleRecord?.code);
       $("codeCaption").textContent = fixed ? `剩余 ${agent.fixedCodeRemaining} 次` : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
@@ -476,7 +478,7 @@
     $("recordsBody").onclick = () => resetRecordIdleTimer();
     setInterval(renderCountdown, 1000);
     setInterval(() => { if (mqttClient?.connected && token && current?.active) sendAction("presence"); }, 5_000);
-    setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
+    setInterval(() => { if (mqttClient?.connected && token && !pending && current?.agent?.fixedCodeRemaining > 0) sendAction("open"); }, 60_000);
     start().catch(() => show("failedGate"));
   </script>
 </body>
