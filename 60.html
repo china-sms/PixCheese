@@ -168,10 +168,13 @@
     const $ = (id) => document.getElementById(id);
     const slug = location.hash.replace(/^#\/?/, "").trim();
     const validSlug = /^[A-Za-z0-9_-]{20,100}$/.test(slug);
-    let restoreAfterReload = false;
+    const sessionKey = `tusi-60-session:${slug}`;
+    let savedSession = null;
+    try { savedSession = JSON.parse(sessionStorage.getItem(sessionKey) || "null"); } catch {}
+    let restoreAfterReload = Boolean(savedSession?.token);
     let visibleAttemptId = "";
-    const clientId = `agent_${crypto.randomUUID().replaceAll("-", "")}`;
-    let token = "";
+    const clientId = /^agent_[a-f0-9]{32}$/.test(savedSession?.clientId || "") ? savedSession.clientId : `agent_${crypto.randomUUID().replaceAll("-", "")}`;
+    let token = typeof savedSession?.token === "string" ? savedSession.token : "";
     let mqttClient;
     let privateKey;
     let publicKey;
@@ -183,12 +186,13 @@
     let recordOpen = false;
     let displayAckRecordId = "";
     let displayAckSentAt = 0;
-    let pageClosed = false;
 
     function rememberAttempt(id) {
       visibleAttemptId = String(id || "");
     }
-    function saveSession() {}
+    function saveSession(sessionToken = token) {
+      try { sessionStorage.setItem(sessionKey, JSON.stringify({ clientId, token: sessionToken })); } catch {}
+    }
 
     function show(id) {
       for (const name of ["loading", "memberPage", "passwordGate", "lockedGate", "failedGate", "completedGate"]) $(name).classList.toggle("hidden", name !== id);
@@ -247,7 +251,6 @@
       if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry || awaitingDisplayAck ? "如提示账号无法使用或者封禁，请在2分钟内点击重新获取" : "";
     }
     function renderCountdown() {
-      if (pageClosed) return;
       const fixed = current?.agent?.fixedCodeLimit === 2;
       updateGetButton();
       const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
@@ -303,11 +306,11 @@
       }));
     }
     function render(value) {
-      if (pageClosed) return show("failedGate");
       if (current && Number(value.revision || 0) < Number(current.revision || 0)) return;
       current = value;
       const agent = value.agent;
       if (agent.mode !== "60") return show("failedGate");
+      if (restoreAfterReload && agent.sessionCodeUsed && Number(agent.sessionRetryUntil) > 0 && Date.now() >= Number(agent.sessionRetryUntil)) return show("completedGate");
       $("memberName").textContent = agent.name;
       $("balanceValue").textContent = formatMoney(agent.balanceCents);
       $("profileBalanceValue").textContent = formatMoney(agent.balanceCents);
@@ -350,7 +353,6 @@
       confirmDisplayedCode();
     }
     async function onMessage(buffer) {
-      if (pageClosed) return;
       let envelope;
       try { envelope = JSON.parse(buffer.toString()); } catch { return; }
       const requestId = String(envelope.requestId || "");
@@ -500,8 +502,7 @@
     document.addEventListener("visibilitychange", confirmDisplayedCode);
     setInterval(() => { if (mqttClient?.connected && token && current) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
-    window.addEventListener("pagehide", () => { if (token) sendAction("close"); pageClosed = Boolean(current?.agent?.sessionPhoneIssuedAt); });
-    window.addEventListener("pageshow", (event) => { if (event.persisted) { if (pageClosed) { mqttClient?.end?.(true); show("failedGate"); } else location.reload(); } });
+    window.addEventListener("pageshow", (event) => { if (event.persisted && mqttClient?.connected) sendAction("open"); });
     start().catch(() => show("failedGate"));
   </script>
 </body>
