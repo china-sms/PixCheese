@@ -234,7 +234,7 @@
       return Number.isFinite(startedAt) && Date.now() - startedAt >= 60_000;
     }
     function renderCountdown() {
-      const fixed = current?.agent?.dailyCodeLimit === 5;
+      const fixed = current?.agent?.fixedCodeLimit === 2;
       const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
       const showStop = canTerminate(current?.active);
       $("stopBtn").classList.toggle("hidden", fixed || !showStop);
@@ -290,9 +290,9 @@
       const expiry = String(agent.expiry || "");
       $("expiryValue").textContent = /^\d{4}-\d{2}-\d{2}$/.test(expiry) ? expiry.slice(2) : expiry;
       const freeLimit = Number.isInteger(agent.freeLimit) ? agent.freeLimit : 3;
-      const quotaText = agent.dailyCodeLimit === 5 ? `${agent.dailyCodeRemaining}/5` : `${agent.freeRemaining}/${freeLimit}`;
-      $("quotaLabel").textContent = agent.dailyCodeLimit === 5 ? "今日剩余次数" : "本月免费次数";
-      $("profileQuotaLabel").textContent = agent.dailyCodeLimit === 5 ? "今日剩余次数" : "本月免费次数";
+      const quotaText = agent.fixedCodeLimit === 2 ? `${agent.fixedCodeRemaining}/2` : `${agent.freeRemaining}/${freeLimit}`;
+      $("quotaLabel").textContent = agent.fixedCodeLimit === 2 ? "剩余次数" : "本月免费次数";
+      $("profileQuotaLabel").textContent = agent.fixedCodeLimit === 2 ? "剩余次数" : "本月免费次数";
       $("quotaValue").textContent = quotaText;
       $("profileQuotaValue").textContent = quotaText;
       $("priceValue").textContent = formatMoney(agent.priceCents);
@@ -301,7 +301,7 @@
       $("announcement").textContent = value.announcement || "";
       const active = value.active;
       const latest = (value.records || [])[0];
-      const fixed = agent.dailyCodeLimit === 5;
+      const fixed = agent.fixedCodeLimit === 2;
       if (restoreAfterReload && !visibleAttemptId && latest?.id) rememberAttempt(latest.id);
       restoreAfterReload = false;
       if (active?.attemptId) rememberAttempt(active.attemptId);
@@ -315,10 +315,10 @@
       $("phoneValue").classList.toggle("placeholder", !phone);
       if (agent.maintenance) $("taskMessage").textContent = "";
       $("verifyCard").classList.toggle("hidden", fixed ? !phone : !active && !visibleRecord);
-      $("codeValue").textContent = fixed && visibleRecord?.code ? formatCode(visibleRecord.code) : active ? "01:40" : fixed && agent.dailyCodeRemaining === 0 ? "今日已完成" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
+      $("codeValue").textContent = fixed && visibleRecord?.code ? formatCode(visibleRecord.code) : active ? "01:40" : fixed && agent.fixedCodeRemaining === 0 ? "使用结束" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", Boolean(active));
       $("codeValue").classList.toggle("placeholder", !active && !visibleRecord?.code);
-      $("codeCaption").textContent = fixed ? `今日剩余 ${agent.dailyCodeRemaining} 次` : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
+      $("codeCaption").textContent = fixed ? `剩余 ${agent.fixedCodeRemaining} 次` : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
       $("getNumberBtn").classList.toggle("hidden", fixed);
       $("getNumberBtn").textContent = pending ? "分配中" : "获取号码";
