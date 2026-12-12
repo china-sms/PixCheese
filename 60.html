@@ -471,6 +471,7 @@
     setInterval(() => { if (mqttClient?.connected && token && current) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
     window.addEventListener("pagehide", () => { if (token) sendAction("close"); });
+    window.addEventListener("pageshow", (event) => { if (event.persisted) show("failedGate"); });
     start().catch(() => show("failedGate"));
   </script>
 </body>
