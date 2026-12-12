@@ -239,11 +239,12 @@
       if (!agent) return;
       const seconds = Math.max(0, Math.ceil((Number(agent.sessionRetryUntil || 0) - Date.now()) / 1000));
       const retry = Boolean(agent.sessionCodeUsed && agent.sessionRegetsRemaining > 0 && seconds > 0);
-      $("getNumberBtn").classList.toggle("hidden", Boolean(agent.sessionCodeUsed && (!retry || current.active)));
-      $("getNumberBtn").disabled = pending || Boolean(current.active) || Boolean(agent.maintenance);
-      $("getNumberBtn").textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : "获取号码";
+      const awaitingDisplayAck = Boolean(current?.records?.[0]?.status === "received" && !current.records[0].displayedAt && agent.sessionRegetsRemaining > 0);
+      $("getNumberBtn").classList.toggle("hidden", Boolean(agent.sessionCodeUsed && (!retry && !awaitingDisplayAck || current.active)));
+      $("getNumberBtn").disabled = pending || Boolean(current.active) || Boolean(agent.maintenance) || awaitingDisplayAck;
+      $("getNumberBtn").textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : awaitingDisplayAck ? "重新获取" : "获取号码";
       $("getNumberBtn").title = retry ? `还可免费重新获取${agent.sessionRegetsRemaining}次` : "";
-      if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry ? "如登录提示封禁或其他无法使用的情况，请在看到本信息的50秒内点击重新获取即可" : "";
+      if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry || awaitingDisplayAck ? "如提示账号无法使用或者封禁，请在2分钟内点击重新获取" : "";
     }
     function renderCountdown() {
       if (pageClosed) return;
