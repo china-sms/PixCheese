@@ -181,6 +181,7 @@
     let recordOpen = false;
     let displayAckRecordId = "";
     let displayAckSentAt = 0;
+    let pageClosed = false;
 
     function rememberAttempt(id) {
       visibleAttemptId = String(id || "");
@@ -243,6 +244,7 @@
       if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry ? "如登录提示封禁或其他无法使用的情况，请在看到本信息的50秒内点击重新获取即可" : "";
     }
     function renderCountdown() {
+      if (pageClosed) return;
       const fixed = current?.agent?.fixedCodeLimit === 2;
       updateGetButton();
       const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
@@ -298,6 +300,7 @@
       }));
     }
     function render(value) {
+      if (pageClosed) return show("failedGate");
       if (current && Number(value.revision || 0) < Number(current.revision || 0)) return;
       current = value;
       const agent = value.agent;
@@ -344,6 +347,7 @@
       confirmDisplayedCode();
     }
     async function onMessage(buffer) {
+      if (pageClosed) return;
       let envelope;
       try { envelope = JSON.parse(buffer.toString()); } catch { return; }
       const requestId = String(envelope.requestId || "");
@@ -492,8 +496,8 @@
     document.addEventListener("visibilitychange", confirmDisplayedCode);
     setInterval(() => { if (mqttClient?.connected && token && current) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
-    window.addEventListener("pagehide", () => { if (token) sendAction("close"); });
-    window.addEventListener("pageshow", (event) => { if (event.persisted) { if (current?.agent?.sessionPhoneIssuedAt) show("failedGate"); else location.reload(); } });
+    window.addEventListener("pagehide", () => { if (token) sendAction("close"); pageClosed = Boolean(current?.agent?.sessionPhoneIssuedAt); });
+    window.addEventListener("pageshow", (event) => { if (event.persisted) { if (pageClosed) { mqttClient?.end?.(true); show("failedGate"); } else location.reload(); } });
     start().catch(() => show("failedGate"));
   </script>
 </body>
