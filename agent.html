@@ -284,6 +284,7 @@
       if (current && Number(value.revision || 0) < Number(current.revision || 0)) return;
       current = value;
       const agent = value.agent;
+      if (agent.fixedCodeLimit === 2) return show("failedGate");
       $("memberName").textContent = agent.name;
       $("balanceValue").textContent = formatMoney(agent.balanceCents);
       $("profileBalanceValue").textContent = formatMoney(agent.balanceCents);
