@@ -324,7 +324,7 @@
       $("codeValue").textContent = fixed ? visibleRecord?.code ? formatCode(visibleRecord.code) : agent.fixedCodeRemaining === 0 ? "使用结束" : "等待接收" : active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", !fixed && Boolean(active));
       $("codeValue").classList.toggle("placeholder", !active && !visibleRecord?.code);
-      $("codeCaption").textContent = fixed ? `剩余 ${agent.fixedCodeRemaining} 次` : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
+      $("codeCaption").textContent = fixed ? "" : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
       $("getNumberBtn").classList.toggle("hidden", fixed);
       $("getNumberBtn").textContent = pending ? "分配中" : "获取号码";
