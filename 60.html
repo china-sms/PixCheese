@@ -179,6 +179,8 @@
     let pendingAction = "";
     let authRequestId = "";
     let recordOpen = false;
+    let displayAckRecordId = "";
+    let displayAckSentAt = 0;
 
     function rememberAttempt(id) {
       visibleAttemptId = String(id || "");
@@ -263,6 +265,13 @@
       const until = Number(record.displayUntil) || Date.parse(record.codeAt || record.time) + 3 * 60_000;
       return Number.isFinite(until) ? until : 0;
     }
+    function confirmDisplayedCode() {
+      const latest = current?.records?.[0];
+      if (!mqttClient?.connected || !token || document.visibilityState !== "visible" || $("memberPage").classList.contains("hidden") || $("verifyCard").classList.contains("hidden")) return;
+      if (latest?.status !== "received" || latest.displayedAt || Date.now() >= receivedDisplayUntil(latest)) return;
+      if (displayAckRecordId === latest.id && Date.now() - displayAckSentAt < 3000) return;
+      if (sendAction("displayed", { recordId: latest.id })) { displayAckRecordId = latest.id; displayAckSentAt = Date.now(); }
+    }
     function renderRecords(records) {
       $("recordToggle").setAttribute("aria-expanded", String(recordOpen));
       $("recordToggle").setAttribute("aria-label", recordOpen ? "收起明细记录" : "展开明细记录");
@@ -332,6 +341,7 @@
       renderRecords(value.records || []);
       renderCountdown();
       show("memberPage");
+      confirmDisplayedCode();
     }
     async function onMessage(buffer) {
       let envelope;
@@ -478,6 +488,8 @@
     $("recordToggle").onclick = () => { recordOpen = !recordOpen; renderRecords(current?.records || []); resetRecordIdleTimer(); };
     $("recordsBody").onclick = () => resetRecordIdleTimer();
     setInterval(renderCountdown, 1000);
+    setInterval(confirmDisplayedCode, 1000);
+    document.addEventListener("visibilitychange", confirmDisplayedCode);
     setInterval(() => { if (mqttClient?.connected && token && current) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
     window.addEventListener("pagehide", () => { if (token) sendAction("close"); });
