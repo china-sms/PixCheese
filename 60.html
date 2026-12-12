@@ -238,6 +238,7 @@
       $("getNumberBtn").disabled = pending || Boolean(current.active) || Boolean(agent.maintenance);
       $("getNumberBtn").textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : "获取号码";
       $("getNumberBtn").title = retry ? `还可免费重新获取${agent.sessionRegetsRemaining}次` : "";
+      if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry ? "如登录提示封禁或其他无法使用的情况，请在看到本信息的50秒内点击重新获取即可" : "";
     }
     function renderCountdown() {
       const fixed = current?.agent?.fixedCodeLimit === 2;
@@ -480,7 +481,7 @@
     setInterval(() => { if (mqttClient?.connected && token && current) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending) sendAction("open"); }, 60_000);
     window.addEventListener("pagehide", () => { if (token) sendAction("close"); });
-    window.addEventListener("pageshow", (event) => { if (event.persisted) show("failedGate"); });
+    window.addEventListener("pageshow", (event) => { if (event.persisted) { if (current?.agent?.sessionPhoneIssuedAt) show("failedGate"); else location.reload(); } });
     start().catch(() => show("failedGate"));
   </script>
 </body>
