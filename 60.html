@@ -86,6 +86,7 @@
     .password-change-status.success{color:var(--green)}
     .loading,.locked{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);font-size:14px}
     .locked{color:var(--red);font-size:17px;font-weight:800}
+    .completed{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--green);font-size:17px;font-weight:800}
     .loading-ring{width:18px;height:18px;border:2px solid #c8dacf;border-top-color:var(--green);border-radius:50%;margin-right:9px;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     .gate{margin:8px;background:#fff;border-radius:16px;overflow:hidden}
@@ -154,6 +155,7 @@
     </div>
     <div class="locked hidden" id="lockedGate">联系代理解锁</div>
     <div class="locked hidden" id="failedGate">加载失败，请联系客服</div>
+    <div class="completed hidden" id="completedGate">已成功登录，欢迎再来～</div>
   </main>
   <script>
     const CONFIG = {
@@ -189,7 +191,7 @@
     function saveSession() {}
 
     function show(id) {
-      for (const name of ["loading", "memberPage", "passwordGate", "lockedGate", "failedGate"]) $(name).classList.toggle("hidden", name !== id);
+      for (const name of ["loading", "memberPage", "passwordGate", "lockedGate", "failedGate", "completedGate"]) $(name).classList.toggle("hidden", name !== id);
     }
     function b64(buffer) { return btoa(String.fromCharCode(...new Uint8Array(buffer))); }
     function fromB64(value) { return Uint8Array.from(atob(value), (char) => char.charCodeAt(0)); }
@@ -379,6 +381,7 @@
           $("passwordError").textContent = result.reason === "bad_password" ? result.message : "";
           show("passwordGate");
         } else if (result.reason === "locked") { $("profileBackdrop").classList.add("hidden"); show("lockedGate"); }
+        else if (result.reason === "completed") show("completedGate");
         else if (result.reason === "not_found" || result.reason === "expired") show("failedGate");
         else if (result.reason === "maintenance" && current) render({ ...current, agent: { ...current.agent, maintenance: true } });
         else { $("taskMessage").textContent = result.message || "操作失败"; if (current) render(current); }
