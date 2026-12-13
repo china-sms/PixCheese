@@ -239,6 +239,10 @@
     }
     function renderCountdown() {
       const fixed = current?.agent?.fixedCodeLimit === 2;
+      if (fixed && current?.agent?.reusable48h) {
+        const secondsLeft = Math.max(0, Math.ceil((Number(current.agent.fixedExpiresAt || 0) - Date.now()) / 1000));
+        $("codeCaption").textContent = current.agent.fixedExpiresAt ? `剩余 ${String(Math.floor(secondsLeft / 3600)).padStart(2, "0")}:${String(Math.floor(secondsLeft % 3600 / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}` : "";
+      }
       if (fixed) return;
       const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
       const showStop = canTerminate(current?.active);
