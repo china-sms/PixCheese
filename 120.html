@@ -238,17 +238,10 @@
       return Number.isFinite(startedAt) && Date.now() - startedAt >= 60_000;
     }
     function renderCountdown() {
-      const fixed = current?.agent?.fixedCodeLimit === 2;
-      if (fixed && current?.agent?.reusable48h && !$("codeValue").classList.contains("placeholder")) {
-        const secondsLeft = Math.max(0, Math.ceil((Number(current.agent.fixedExpiresAt || 0) - Date.now()) / 1000));
-        $("codeCaption").textContent = current.agent.fixedExpiresAt ? `剩余 ${String(Math.floor(secondsLeft / 3600)).padStart(2, "0")}:${String(Math.floor(secondsLeft % 3600 / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}` : "";
-      }
-      if (fixed) return;
-      const shownCode = fixed && current?.records?.some((record) => record.status === "received" && Date.now() < receivedDisplayUntil(record));
+      if (current?.agent?.fixedCodeLimit === 2) return;
       const showStop = canTerminate(current?.active);
-      $("stopBtn").classList.toggle("hidden", fixed || !showStop);
+      $("stopBtn").classList.toggle("hidden", !showStop);
       $("stopBtn").disabled = pending || !showStop;
-      if (fixed && shownCode) return;
       if (!current?.active) {
         const latest = current?.records?.[0];
         if (latest?.id === visibleAttemptId && latest.status === "received" && Date.now() >= receivedDisplayUntil(latest)) {
