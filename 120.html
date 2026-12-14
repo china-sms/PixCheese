@@ -43,6 +43,9 @@
     .verify-panel{border-top:1px solid var(--line);margin-top:8px;padding:8px 0 0}
     .verify-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px}
     .verify-title{font-size:14px;font-weight:800;margin:0}
+    .verify-panel.received .verify-title{display:none}
+    .verify-panel.received .verify-head{grid-template-columns:minmax(0,1fr)}
+    .verify-panel.received .verify-caption{font-size:14px}
     .stop-btn{border:1px solid #edc3c6;border-radius:6px;background:#fff;color:var(--red);padding:4px 8px;font-size:12px;font-weight:800}
     .code-value{min-width:0;text-align:center;font-size:27px;line-height:1.15;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
     .code-value.countdown{color:var(--amber)}
@@ -321,7 +324,11 @@
       $("codeValue").textContent = fixed ? visibleRecord?.code ? formatCode(visibleRecord.code) : agent.fixedCodeRemaining === 0 ? "使用结束" : "等待接收" : active ? "01:40" : visibleRecord?.code ? formatCode(visibleRecord.code) : visibleRecord?.status === "timeout" ? "请重新获取" : visibleRecord?.status === "terminated" ? "已终止" : "等待获取";
       $("codeValue").classList.toggle("countdown", !fixed && Boolean(active));
       $("codeValue").classList.toggle("placeholder", (fixed || !active) && !visibleRecord?.code);
-      $("codeCaption").textContent = fixed ? "" : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
+      const received = fixed && Boolean(visibleRecord?.code);
+      $("verifyCard").classList.toggle("received", received);
+      $("codeCaption").textContent = fixed
+        ? (received ? "请登录" : "")
+        : active ? "等待验证码" : visibleRecord?.status === "received" ? "" : visibleRecord?.status === "timeout" ? "本次未收到验证码" : visibleRecord?.status === "terminated" ? "本次已终止" : "等待验证码";
       $("getNumberBtn").disabled = pending || Boolean(active) || Boolean(agent.maintenance);
       $("getNumberBtn").classList.toggle("hidden", fixed);
       $("getNumberBtn").textContent = pending ? "分配中" : "获取号码";
