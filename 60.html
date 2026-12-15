@@ -47,6 +47,10 @@
     .code-value.placeholder{color:var(--muted);font-size:16px;font-weight:600;white-space:normal}
     .verify-caption{display:block;text-align:center;font-size:11px;color:var(--muted);margin-top:1px}
     .verify-caption:empty{display:none}
+    .retry-panel{margin-top:8px;padding:10px 8px 12px;background:#fff;border:1px solid #f8d4d4;border-radius:16px;box-shadow:0 1px 3px #1118270b;text-align:center}
+    .retry-panel p{margin:0 0 9px;color:#dc2026;font-size:20px;font-weight:800;line-height:27px}
+    .retry-panel .primary{min-width:176px;min-height:42px;font-size:16px;font-variant-numeric:tabular-nums}
+    @media(max-width:319px){.retry-panel p{font-size:17px;line-height:24px}}
     .records-section{margin-top:8px;padding-top:9px}
     .records-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%;min-height:24px;border:0;background:transparent;color:var(--ink);padding:0;cursor:pointer}
     .records-title{grid-column:2;text-align:center;font-size:14px;font-weight:800}
@@ -115,13 +119,16 @@
         <section class="sms-zone" aria-label="接码">
           <div class="announcement" id="announcement"></div>
           <section class="number-panel" aria-label="获取手机号">
-            <div class="number-row"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
+            <div class="number-row" id="numberRow"><div class="number-value placeholder" id="phoneValue">号码有时效！获取前请打开软件</div><button type="button" class="primary" id="getNumberBtn">获取号码</button></div>
             <div class="task-message" id="taskMessage" role="status"></div>
           </section>
           <section class="verify-panel hidden" id="verifyCard" aria-label="验证码">
             <div class="verify-head"><h2 class="verify-title">验证码</h2><strong class="code-value placeholder" id="codeValue">等待获取</strong><button type="button" class="stop-btn hidden" id="stopBtn" disabled>终止本次</button></div>
             <span class="verify-caption" id="codeCaption">等待验证码</span>
           </section>
+        </section>
+        <section class="retry-panel hidden" id="retryPanel" aria-label="重新获取">
+          <p id="retryHint">如提示账号无法使用或者封禁<br>请在2分钟内点击重新获取</p>
         </section>
         <section class="records-section" aria-label="明细记录">
           <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开明细记录"><span class="records-title">明细记录</span><span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span></button>
@@ -244,11 +251,20 @@
       const seconds = Math.max(0, Math.ceil((Number(agent.sessionRetryUntil || 0) - Date.now()) / 1000));
       const retry = Boolean(agent.sessionCodeUsed && agent.sessionRegetsRemaining > 0 && seconds > 0);
       const awaitingDisplayAck = Boolean(current?.records?.[0]?.status === "received" && !current.records[0].displayedAt && agent.sessionRegetsRemaining > 0);
-      $("getNumberBtn").classList.toggle("hidden", Boolean(agent.sessionCodeUsed && (!retry && !awaitingDisplayAck || current.active)));
-      $("getNumberBtn").disabled = pending || Boolean(current.active) || Boolean(agent.maintenance) || awaitingDisplayAck;
-      $("getNumberBtn").textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : awaitingDisplayAck ? "重新获取" : "获取号码";
-      $("getNumberBtn").title = retry ? `还可免费重新获取${agent.sessionRegetsRemaining}次` : "";
-      if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = retry || awaitingDisplayAck ? "如提示账号无法使用或者封禁，请在2分钟内点击重新获取" : "";
+      const showRetry = Boolean(agent.sessionCodeUsed && !current.active && (retry || awaitingDisplayAck));
+      const target = showRetry ? $("retryPanel") : $("numberRow");
+      const button = $("getNumberBtn");
+      if (button.parentElement !== target) {
+        target.append(button);
+        if (showRetry) button.setAttribute("aria-describedby", "retryHint");
+        else button.removeAttribute("aria-describedby");
+      }
+      $("retryPanel").classList.toggle("hidden", !showRetry);
+      button.classList.toggle("hidden", Boolean(agent.sessionCodeUsed && !showRetry));
+      button.disabled = pending || Boolean(current.active) || Boolean(agent.maintenance) || awaitingDisplayAck;
+      button.textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : awaitingDisplayAck ? "重新获取" : "获取号码";
+      button.title = retry ? `还可免费重新获取${agent.sessionRegetsRemaining}次` : "";
+      if (agent.sessionCodeUsed && !current.active) $("codeCaption").textContent = "";
     }
     function renderCountdown() {
       const fixed = current?.agent?.fixedCodeLimit === 2;
