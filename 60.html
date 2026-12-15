@@ -129,7 +129,7 @@
           </section>
         </section>
         <section class="retry-panel hidden" id="retryPanel" aria-label="重新获取">
-          <p id="retryHint">如提示账号无法使用或者封禁<br>请在2分钟内点击重新获取</p>
+          <p id="retryHint">不论任何情况导致的无法使用<br>请在<span id="retryDuration">时限</span>内点击重新获取</p>
         </section>
         <div class="retry-panel hidden" id="retryLimitMessage" role="status">
           <p>更换频繁请联系客服</p>
@@ -264,6 +264,12 @@
         else button.removeAttribute("aria-describedby");
       }
       $("retryPanel").classList.toggle("hidden", !showRetry);
+      if (showRetry) {
+        const displayedAt = Date.parse(current.records?.[0]?.displayedAt || "");
+        const minutes = (Number(agent.sessionRetryUntil) - displayedAt) / 60000;
+        const duration = Number.isInteger(minutes) && minutes > 0 ? minutes + "分钟" : "时限";
+        if ($("retryDuration").textContent !== duration) $("retryDuration").textContent = duration;
+      }
       const limitReached = agent.sessionCodeUsed && agent.sessionRegetsRemaining === 0 && !current.active;
       $("retryLimitMessage").classList.toggle("hidden", !limitReached);
       button.classList.toggle("hidden", Boolean(agent.sessionCodeUsed && !showRetry));
