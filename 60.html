@@ -49,6 +49,7 @@
     .verify-caption:empty{display:none}
     .retry-panel{margin-top:8px;padding:10px 8px 12px;background:#fff;border:1px solid #f8d4d4;border-radius:16px;box-shadow:0 1px 3px #1118270b;text-align:center}
     .retry-panel p{margin:0 0 9px;color:#dc2026;font-size:20px;font-weight:800;line-height:27px}
+    .retry-panel p:only-child{margin:0}
     .retry-panel .primary{min-width:176px;min-height:42px;font-size:16px;font-variant-numeric:tabular-nums}
     @media(max-width:319px){.retry-panel p{font-size:17px;line-height:24px}}
     .records-section{margin-top:8px;padding-top:9px}
@@ -130,6 +131,9 @@
         <section class="retry-panel hidden" id="retryPanel" aria-label="重新获取">
           <p id="retryHint">如提示账号无法使用或者封禁<br>请在2分钟内点击重新获取</p>
         </section>
+        <div class="retry-panel hidden" id="retryLimitMessage" role="status">
+          <p>更换频繁请联系客服</p>
+        </div>
         <section class="records-section" aria-label="明细记录">
           <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开明细记录"><span class="records-title">明细记录</span><span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span></button>
           <div id="recordsBody" class="hidden"><table class="records-table"><colgroup><col style="width:30%"><col style="width:32%"><col style="width:16%"><col style="width:22%"></colgroup><thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead><tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无明细记录</td></tr></tbody></table></div>
@@ -260,6 +264,8 @@
         else button.removeAttribute("aria-describedby");
       }
       $("retryPanel").classList.toggle("hidden", !showRetry);
+      const limitReached = agent.sessionCodeUsed && agent.sessionRegetsRemaining === 0 && !current.active;
+      $("retryLimitMessage").classList.toggle("hidden", !limitReached);
       button.classList.toggle("hidden", Boolean(agent.sessionCodeUsed && !showRetry));
       button.disabled = pending || Boolean(current.active) || Boolean(agent.maintenance) || awaitingDisplayAck;
       button.textContent = pending ? "分配中" : retry ? `重新获取 ${seconds}秒` : awaitingDisplayAck ? "重新获取" : "获取号码";
