@@ -17,7 +17,7 @@
   function Client(url, opts) {
     this.url = url; this.opts = opts || {};
     this.handlers = {}; this.connected = false; this.pid = 1;
-    this.subCb = null; this.closed = false; this.buf = new Uint8Array(0);
+    this.subCb = null; this.closed = false; this.buf = new Uint8Array(0); this.tries = 0;
     this.connect();
   }
   Client.prototype.on = function (ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); return this; };
@@ -52,8 +52,11 @@
 
   Client.prototype.retry = function () {
     const self = this;
+    const base = this.opts.reconnectPeriod || 3000;
+    const delay = Math.min(base * Math.pow(1.7, this.tries || 0), 15000);
+    this.tries = (this.tries || 0) + 1;
     clearTimeout(this.retryTimer);
-    this.retryTimer = setTimeout(function () { if (!self.closed) self.connect(); }, this.opts.reconnectPeriod || 3000);
+    this.retryTimer = setTimeout(function () { if (!self.closed) self.connect(); }, delay);
   };
 
   Client.prototype.send = function (type, flags, payload) {
@@ -88,7 +91,7 @@
   Client.prototype.handle = function (type, flags, body) {
     if (type === 2) {
       const code = body[1];
-      if (code === 0) { this.connected = true; this.emit("connect"); }
+      if (code === 0) { this.connected = true; this.tries = 0; this.emit("connect"); }
       else { this.emit("error", new Error("connack " + code)); this.ws.close(); }
       return;
     }
@@ -809,6 +812,18 @@
     setInterval(() => { if (mqttClient?.connected && token && current?.active) sendAction("presence"); }, 5_000);
     setInterval(() => { if (mqttClient?.connected && token && !pending && current?.agent?.fixedCodeRemaining > 0) sendAction("open"); }, 60_000);
     start().catch(() => show("failedGate"));
+    /* 网络自愈：失败提示下方提供一键重新连接 */
+    (function attachRetry() {
+      const gate = $("failedGate");
+      if (!gate || gate.querySelector(".retry-btn")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "retry-btn";
+      btn.textContent = "重新连接";
+      btn.style.cssText = "display:block;margin:18px auto 0;padding:10px 26px;border:0;border-radius:999px;background:#2f6fed;color:#fff;font-size:15px;cursor:pointer;";
+      btn.addEventListener("click", () => location.reload());
+      gate.appendChild(btn);
+    })();
   </script>
 </body>
 </html>
