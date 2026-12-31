@@ -339,9 +339,10 @@
       return first;
     }
 
-    /* 到期时间来源优先级：服务端下发的到期时间 > 首个验证码 + 72 小时 */
+    /* 到期时间来源优先级：服务端下发的接码有效期 > 首个验证码 + 72 小时
+       注意：agent.expiry 是账号/会员到期日（很远的日期），不能拿来当接码有效期，否则会显示几千天 */
     function deadlineAt(value) {
-      for (const raw of [value?.expiresAt, value?.deadline, value?.agent?.expiry]) {
+      for (const raw of [value?.expiresAt, value?.deadline, value?.validUntil, value?.agent?.validUntil, value?.agent?.fixedExpiresAt]) {
         const at = parseServerTime(raw);
         if (Number.isFinite(at) && at > 0) return at;
       }
