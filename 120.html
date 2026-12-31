@@ -361,7 +361,7 @@
       const h = Math.floor(secs / 3600);
       const m = Math.floor((secs % 3600) / 60);
       const s = secs % 60;
-      return `剩余 ${pad(h)}:${pad(m)}:${pad(s)}（有效期 ${days} 天）`;
+      return `剩余 ${pad(h)}:${pad(m)}:${pad(s)}（有效期共 ${days} 天）`;
     }
 
     function showToast(text) {
