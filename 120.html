@@ -151,20 +151,9 @@
         </div>
       </section>
 
-      <!-- 明细记录 + 个人信息入口（原有功能保留，收在底部） -->
+      <!-- 个人信息入口（收在底部） -->
       <section class="records-section">
-        <button type="button" class="records-head" id="recordToggle" aria-expanded="false" aria-controls="recordsBody" aria-label="展开明细记录">
-          <span class="records-title">明细记录</span>
-          <span class="record-arrow" id="recordArrow" aria-hidden="true">⌄</span>
-        </button>
-        <div id="recordsBody" class="hidden">
-          <table class="records-table">
-            <colgroup><col style="width:30%"><col style="width:32%"><col style="width:16%"><col style="width:22%"></colgroup>
-            <thead><tr><th>时间</th><th>号码</th><th>内容</th><th>费用</th></tr></thead>
-            <tbody id="recordList"><tr><td class="empty-record" colspan="4">暂无明细记录</td></tr></tbody>
-          </table>
-          <div style="text-align:right"><button type="button" class="mine-link" id="profileLink">个人信息</button></div>
-        </div>
+        <div style="text-align:right"><button type="button" class="mine-link" id="profileLink">个人信息</button></div>
       </section>
 
       <div class="profile-backdrop hidden" id="profileBackdrop">
@@ -458,6 +447,7 @@
     }
 
     function renderRecords(records) {
+      if (!$("recordToggle") || !$("recordsBody") || !$("recordList")) return;
       $("recordToggle").setAttribute("aria-expanded", String(recordOpen));
       $("recordToggle").setAttribute("aria-label", recordOpen ? "收起明细记录" : "展开明细记录");
       $("recordsBody").classList.toggle("hidden", !recordOpen);
@@ -679,8 +669,8 @@
       clearTimeout(recordIdleTimer);
       if (recordOpen) recordIdleTimer = setTimeout(() => { recordOpen = false; renderRecords(current?.records || []); }, 30_000);
     }
-    $("recordToggle").addEventListener("click", () => { recordOpen = !recordOpen; renderRecords(current?.records || []); resetRecordIdleTimer(); });
-    $("recordsBody").addEventListener("click", resetRecordIdleTimer);
+    if ($("recordToggle")) $("recordToggle").addEventListener("click", () => { recordOpen = !recordOpen; renderRecords(current?.records || []); resetRecordIdleTimer(); });
+    if ($("recordsBody")) $("recordsBody").addEventListener("click", resetRecordIdleTimer);
 
     /* 每 3 秒：验证码超过 1 分钟自动收起 */
     setInterval(() => {
