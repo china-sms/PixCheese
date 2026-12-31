@@ -198,7 +198,7 @@
       topicRoot: "pixcheese",
     };
     const MAINTENANCE_MESSAGE = "系统正在维护，请联系客服";
-    const CODE_TTL_MS = 60 * 1000; // 验证码只显示 1 分钟，与参考页一致
+    const CODE_TTL_MS = 5 * 60 * 1000; // 验证码显示 5 分钟，期间来了新验证码就以新的替换
     const $ = (id) => document.getElementById(id);
     const slug = location.hash.replace(/^#\/?/, "").trim();
     const validSlug = /^[A-Za-z0-9_-]{20,100}$/.test(slug);
@@ -667,7 +667,7 @@
     if ($("recordToggle")) $("recordToggle").addEventListener("click", () => { recordOpen = !recordOpen; renderRecords(current?.records || []); resetRecordIdleTimer(); });
     if ($("recordsBody")) $("recordsBody").addEventListener("click", resetRecordIdleTimer);
 
-    /* 每 3 秒：验证码超过 1 分钟自动收起 */
+    /* 每 3 秒：验证码超过 5 分钟自动收起 */
     setInterval(() => {
       if (!current) return;
       const shown = visibleCode();
