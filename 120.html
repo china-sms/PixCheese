@@ -314,6 +314,7 @@
 
     /* 有效期：到期时间由服务端下发（收到第一个码起 72 小时），前端只做倒计时，不再自己算起算点 */
     const VALID_MS = 72 * 3600 * 1000;
+    const VALID_DAYS = Math.round(VALID_MS / 86400000); // 固定总时长天数，只用来显示"有效期共 N 天"
 
     /* 服务端时间：支持毫秒/秒时间戳、ISO 字符串、只给日期的 YYYY-MM-DD（按当天 23:59:59 算） */
     function parseServerTime(raw) {
@@ -356,12 +357,12 @@
       const left = at ? at - Date.now() : VALID_MS;
       if (left <= 0) return "已过期";
       const secs = Math.ceil(left / 1000);
-      const days = Math.ceil(secs / 86400);
       const pad = (n) => String(n).padStart(2, "0");
       const h = Math.floor(secs / 3600);
       const m = Math.floor((secs % 3600) / 60);
       const s = secs % 60;
-      return `剩余 ${pad(h)}:${pad(m)}:${pad(s)}（有效期共 ${days} 天）`;
+      // 括号里的天数固定显示总时长（3 天），不随剩余时间变化
+      return `剩余 ${pad(h)}:${pad(m)}:${pad(s)}（有效期共 ${VALID_DAYS} 天）`;
     }
 
     function showToast(text) {
