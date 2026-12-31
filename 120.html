@@ -34,11 +34,11 @@
 
     .app { width: min(100%, 420px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; background: var(--card-bg); }
 
-    /* 120 独有：顶部公告 */
-    .announcement { white-space: pre-line; padding: 10px 14px 9px; border-bottom: 1px solid var(--line); color: #5f666e; font-size: 12px; line-height: 1.35; }
+    /* 120 独有：顶部公告（浮在最上层，不占纵向空间，保证中间信息按整页高度居中） */
+    .announcement { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--card-bg); white-space: pre-line; padding: 10px 14px 9px; border-bottom: 1px solid var(--line); color: #5f666e; font-size: 12px; line-height: 1.35; }
     .announcement:empty { display: none; }
 
-    /* 三块信息作为整体在剩余空间里垂直居中 */
+    /* 三块信息作为整体在整页高度里垂直居中 */
     .stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 18px 14px; }
     .head { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     .meta { color: var(--meta-color); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -129,7 +129,7 @@
   <main class="app">
     <div class="loading" id="loading"><span class="loading-ring" aria-hidden="true"></span>加载中</div>
 
-    <div id="memberPage" class="hidden" style="flex:1;display:flex;flex-direction:column">
+    <div id="memberPage" class="hidden" style="flex:1;display:flex;flex-direction:column;position:relative">
       <!-- 120 独有：顶部公告 -->
       <div class="announcement" id="announcement"></div>
 
